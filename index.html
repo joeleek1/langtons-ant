@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f4">
-  <meta name="description" content="An interactive Langton’s ant simulation. Change the rules, draw on the grid, and see what patterns emerge.">
+  <meta name="description" content="An interactive Langton’s ant simulation. Change the rules, add ants, and save the patterns they make.">
   <title>Langton’s Ant · Maths Lab</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="ant.js"></script>
@@ -20,6 +20,7 @@
     </symbol>
     <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.9.65c0 1.85-3 2.2-3 3.9m0 3.2h.01"/></symbol>
     <symbol id="icon-paint" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l4.75-.75L20 8a1.42 1.42 0 0 0 0-2l-2-2a1.42 1.42 0 0 0-2 0L4.75 15.25 4 20Z"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3"/></symbol>
     <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
     <symbol id="icon-centre" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><circle cx="12" cy="12" r="2.5"/></symbol>
@@ -47,7 +48,7 @@
   <main class="container">
     <div class="intro">
       <h1>Langton’s <em>Ant</em></h1>
-      <p>Change the rules and see what one little ant can build.</p>
+      <p>Change the rules, add ants, and see what patterns they make.</p>
     </div>
 
     <div class="workspace">
@@ -55,18 +56,24 @@
         <div class="board-toolbar">
           <h2 id="board-title">Simulation grid</h2>
           <div class="board-tools">
-            <button class="button paint-button" id="paint" type="button" aria-label="Paint cells" aria-pressed="false" title="Paint cells on the grid">
+            <button class="button board-action" id="paint" type="button" aria-label="Paint cells" aria-pressed="false" title="Paint cells on the grid">
               <svg class="icon" aria-hidden="true"><use href="#icon-paint"/></svg><span>Paint cells</span>
+            </button>
+            <button class="button board-action" id="add-ants" type="button" aria-label="Add ants" aria-pressed="false" title="Place more ants on the grid">
+              <svg class="ant-icon" aria-hidden="true"><use href="#icon-ant"/></svg><span>Add ants</span>
+            </button>
+            <button class="button board-action" id="save-pattern" type="button" aria-label="Save pattern as PNG" title="Save the full pattern as a PNG image">
+              <svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg><span>Save PNG</span>
             </button>
             <div class="zoom-tools" role="group" aria-label="Grid view">
               <button class="button icon-button" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
               <button class="button icon-button" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
-              <button class="button icon-button" id="centre" type="button" aria-label="Centre on the ant" title="Centre on the ant"><svg class="icon" aria-hidden="true"><use href="#icon-centre"/></svg></button>
+              <button class="button icon-button" id="centre" type="button" aria-label="Centre on the ants" title="Centre on the ants"><svg class="icon" aria-hidden="true"><use href="#icon-centre"/></svg></button>
             </div>
           </div>
         </div>
 
-        <div class="paint-tools" id="paint-tools" hidden>
+        <div class="edit-tools" id="paint-tools" hidden>
           <label for="paint-colour">Paint colour</label>
           <div class="select-wrap">
             <select id="paint-colour"><option value="cycle">Next colour</option></select>
@@ -74,13 +81,16 @@
           </div>
           <span>Click or drag on the grid.</span>
         </div>
+        <p class="edit-tools placement-tools" id="ant-tools" hidden>Click or tap a square to add an ant. Select <strong>Add ants</strong> again when you’re done.</p>
+        <p class="board-notice" id="board-notice" role="status" hidden></p>
         <div class="grid-frame">
-          <canvas id="board" role="img" aria-label="Simulation grid showing the ant and its trail" title="Drag to pan the grid">Your browser needs canvas support to show the simulation.</canvas>
+          <canvas id="board" role="img" aria-label="Simulation grid showing the ants and their trails" title="Drag to pan the grid">Your browser needs canvas support to show the simulation.</canvas>
         </div>
 
         <div class="board-footer">
           <div class="legend" id="legend" aria-label="Grid legend"></div>
           <div class="stats" aria-label="Simulation counts">
+            <span><b id="ant-count">1</b> <span id="ant-label">ant</span></span>
             <span><b id="steps">640</b> steps</span>
             <span><b id="coloured-count">82</b> <span id="count-label">blue cells</span></span>
           </div>
@@ -159,15 +169,16 @@
       <h2 id="help-title">How it works</h2>
       <form method="dialog"><button class="button icon-button" aria-label="Close instructions" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
     </div>
-    <p>The ant follows three instructions on every step.</p>
+    <p>Each ant follows three instructions on every step.</p>
     <ol>
       <li><strong>Follow the square’s rule.</strong> Turn left, turn right, go straight, or turn around.</li>
       <li><strong>Change the colour.</strong> Use the next colour in the list. The last colour cycles back to white.</li>
       <li><strong>Move.</strong> Take one step in that direction.</li>
     </ol>
-    <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Changing a rule or painting after going back starts a new path from that point.</p>
+    <p>Use <strong>Add ants</strong> to place ants on the grid. New ants face up. They all share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
+    <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
     <p>Choose <strong>4 colours</strong> for a ready-made example. Choose <strong>Blank</strong> to try your current rules on an empty grid. <strong>Demo</strong> and <strong>Highway</strong> load the original two-colour rules.</p>
-    <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. With a keyboard, tab to the grid, move with the arrow keys, and press Enter or Space to paint.</p>
+    <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. To paint or add ants with a keyboard, tab to the grid, move with the arrow keys, then press Enter or Space.</p>
     <p><strong>Reset</strong> reloads the selected starting pattern.</p>
     <a class="paper-link" href="https://doi.org/10.1016/0167-2789(86)90237-X" target="_blank" rel="noopener">Read Langton’s original paper <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
   </dialog>

@@ -14,11 +14,17 @@ const addColour = byId('add-colour');
 const paintButton = byId('paint');
 const paintTools = byId('paint-tools');
 const paintColour = byId('paint-colour');
+const antButton = byId('add-ants');
+const antTools = byId('ant-tools');
+const saveButton = byId('save-pattern');
+const boardNotice = byId('board-notice');
 const zoomOut = byId('zoom-out');
 const zoomIn = byId('zoom-in');
 const presetButtons = document.querySelectorAll('[data-preset]');
 const help = byId('help');
 const legend = byId('legend');
+const antCount = byId('ant-count');
+const antLabel = byId('ant-label');
 const steps = byId('steps');
 const colouredCount = byId('coloured-count');
 const countLabel = byId('count-label');
@@ -49,15 +55,15 @@ const defaultZoom = zoomLevels.indexOf(23);
 const formatNumber = new Intl.NumberFormat('en-GB').format;
 const view = { x: 0, y: 0, zoom: defaultZoom };
 
-let ant;
+let simulation;
 let preset = 'demo';
 let turns = [...defaultTurns];
 let presetBounds;
 let width = 0;
 let height = 0;
 let running = false;
-let painting = false;
-let paintCursor = { x: 0, y: 0 };
+let editMode = null;
+let editCursor = { x: 0, y: 0 };
 let gesture;
 let frameId;
 let previousFrame;
@@ -66,16 +72,18 @@ let stepCredit = 0;
 function geometry() {
   const cell = zoomLevels[view.zoom];
   return {
+    width,
+    height,
     cell,
     originX: Math.round(width / 2 - (view.x + 0.5) * cell),
     originY: Math.round(height / 2 - (view.y + 0.5) * cell),
   };
 }
 
-function drawAnt(x, y, cell) {
+function drawAnt(context, x, y, cell, heading) {
   context.save();
   context.translate(x + cell / 2, y + cell / 2);
-  context.rotate(ant.heading * Math.PI / 2);
+  context.rotate(heading * Math.PI / 2);
   context.scale(cell / 24, cell / 24);
 
   context.fillStyle = colours.ant;
@@ -115,10 +123,68 @@ function drawAnt(x, y, cell) {
   context.restore();
 }
 
+function drawAnts(context, { cell, originX, originY, width, height }) {
+  const occupied = new Map();
+  for (const ant of simulation.ants) {
+    const x = originX + ant.x * cell;
+    const y = originY + ant.y * cell;
+    if (x + cell <= 0 || x >= width || y + cell <= 0 || y >= height) continue;
+
+    const key = `${ant.x},${ant.y}`;
+    const tile = occupied.get(key);
+    if (tile) tile.count++;
+    else occupied.set(key, { x, y, heading: ant.heading, count: 1 });
+  }
+
+  for (const { x, y, heading, count } of occupied.values()) {
+    if (cell >= 2) drawAnt(context, x, y, cell, heading);
+    else {
+      context.fillStyle = colours.ant;
+      context.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+    }
+
+    if (count < 2 || cell < 16) continue;
+    context.save();
+    context.font = `700 ${Math.max(9, cell * 0.4)}px system-ui`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    const label = formatNumber(count);
+    const labelWidth = Math.min(cell, context.measureText(label).width + 5);
+    const labelHeight = cell * 0.52;
+    const labelX = x + cell - labelWidth * 0.55;
+    const labelY = y + cell * 0.2;
+    context.fillStyle = colours.ink;
+    context.fillRect(labelX - labelWidth / 2, labelY - labelHeight / 2, labelWidth, labelHeight);
+    context.fillStyle = 'white';
+    context.fillText(label, labelX, labelY, labelWidth - 3);
+    context.restore();
+  }
+}
+
+function drawGridLines(context, { cell, originX, originY, width, height }) {
+  if (cell < 4) return;
+
+  context.beginPath();
+  context.lineWidth = 1;
+  context.strokeStyle = cell < 8 ? '#70847e19' : '#70847e2c';
+  const firstX = ((originX % cell) + cell) % cell + 0.5;
+  const firstY = ((originY % cell) + cell) % cell + 0.5;
+  for (let x = firstX; x < width; x += cell) {
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+  }
+  for (let y = firstY; y < height; y += cell) {
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.stroke();
+}
+
 function drawBoard() {
   if (!width || !height) return;
 
-  const { cell, originX, originY } = geometry();
+  const grid = geometry();
+  const { cell, originX, originY } = grid;
   const firstX = Math.floor(-originX / cell);
   const lastX = Math.ceil((width - originX) / cell);
   const firstY = Math.floor(-originY / cell);
@@ -128,49 +194,93 @@ function drawBoard() {
   context.fillRect(0, 0, width, height);
   for (let y = firstY; y < lastY; y++) {
     for (let x = firstX; x < lastX; x++) {
-      const colour = ant.colourAt(x, y);
+      const colour = simulation.colourAt(x, y);
       if (colour === 0) continue;
       context.fillStyle = cellColours[colour].fill;
       context.fillRect(originX + x * cell, originY + y * cell, cell, cell);
     }
   }
 
-  context.beginPath();
-  context.lineWidth = 1;
-  context.strokeStyle = cell < 8 ? '#70847e19' : '#70847e2c';
-  for (let x = firstX; x <= lastX; x++) {
-    const line = originX + x * cell + 0.5;
-    context.moveTo(line, 0);
-    context.lineTo(line, height);
-  }
-  for (let y = firstY; y <= lastY; y++) {
-    const line = originY + y * cell + 0.5;
-    context.moveTo(0, line);
-    context.lineTo(width, line);
-  }
-  context.stroke();
+  drawGridLines(context, grid);
+  drawAnts(context, grid);
 
-  drawAnt(originX + ant.x * cell, originY + ant.y * cell, cell);
-
-  if (painting && document.activeElement === board) {
+  if (editMode && document.activeElement === board) {
     context.save();
     context.strokeStyle = colours.ant;
     context.lineWidth = 2;
     context.setLineDash([3, 2]);
-    context.strokeRect(originX + paintCursor.x * cell + 1, originY + paintCursor.y * cell + 1, cell - 2, cell - 2);
+    context.strokeRect(originX + editCursor.x * cell + 1, originY + editCursor.y * cell + 1, cell - 2, cell - 2);
     context.restore();
   }
 }
 
+function savePattern() {
+  const { minX, maxX, minY, maxY } = simulation.bounds();
+  const columns = maxX - minX + 3;
+  const rows = maxY - minY + 3;
+  const maxImageSide = 4096;
+  const maxScale = maxImageSide / Math.max(columns, rows);
+  const cell = maxScale < 1 ? maxScale : Math.min(24, Math.floor(maxScale));
+  const image = document.createElement('canvas');
+  image.width = Math.min(maxImageSide, Math.ceil(columns * cell));
+  image.height = Math.min(maxImageSide, Math.ceil(rows * cell));
+  const grid = { cell, originX: (1 - minX) * cell, originY: (1 - minY) * cell, width: image.width, height: image.height };
+  const imageContext = image.getContext('2d');
+  const filename = `langtons-ant-step-${simulation.steps}.png`;
+
+  boardNotice.hidden = true;
+  if (!imageContext) {
+    showExportError();
+    return;
+  }
+
+  saveButton.disabled = true;
+  imageContext.fillStyle = cellColours[0].fill;
+  imageContext.fillRect(0, 0, image.width, image.height);
+  for (const { x, y, colour } of simulation.colouredCells()) {
+    imageContext.fillStyle = cellColours[colour].fill;
+    imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
+  }
+  drawGridLines(imageContext, grid);
+  drawAnts(imageContext, grid);
+
+  image.toBlob((png) => {
+    saveButton.disabled = false;
+    if (!png) {
+      showExportError();
+      return;
+    }
+
+    const download = document.createElement('a');
+    const url = URL.createObjectURL(png);
+    download.href = url;
+    download.download = filename;
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    announcement.textContent = 'Pattern PNG ready to download.';
+  }, 'image/png');
+}
+
+function showExportError() {
+  boardNotice.hidden = false;
+  boardNotice.textContent = 'The pattern image could not be saved. Try Save PNG again.';
+}
+
 function updateCounts() {
-  steps.textContent = formatNumber(ant.steps);
-  colouredCount.textContent = formatNumber(ant.colouredCount);
+  antCount.textContent = formatNumber(simulation.ants.length);
+  antLabel.textContent = simulation.ants.length === 1 ? 'ant' : 'ants';
+  steps.textContent = formatNumber(simulation.steps);
+  colouredCount.textContent = formatNumber(simulation.colouredCount);
   countLabel.textContent = turns.length === 2 ? 'blue cells' : 'coloured cells';
-  backButton.disabled = ant.steps === 0;
+  backButton.disabled = simulation.steps === 0;
 }
 
 function announcePosition() {
-  announcement.textContent = `Step ${steps.textContent}. ${colouredCount.textContent} ${countLabel.textContent}. Facing ${['north', 'east', 'south', 'west'][ant.heading]}.`;
+  const heading = ['north', 'east', 'south', 'west'][simulation.ants[0].heading];
+  const antStatus = simulation.ants.length === 1 ? `The ant faces ${heading}.` : `${antCount.textContent} ants.`;
+  announcement.textContent = `Step ${steps.textContent}. ${colouredCount.textContent} ${countLabel.textContent}. ${antStatus}`;
 }
 
 function updateZoomButtons() {
@@ -178,12 +288,11 @@ function updateZoomButtons() {
   zoomIn.disabled = view.zoom === zoomLevels.length - 1;
 }
 
-function fitPreset() {
-  const { minX, maxX, minY, maxY } = presetBounds;
+function fitGrid({ minX, maxX, minY, maxY }, maxZoom = defaultZoom) {
   const fit = Math.min(width / (maxX - minX + 5), height / (maxY - minY + 5));
   view.x = (minX + maxX) / 2;
   view.y = (minY + maxY) / 2;
-  view.zoom = Math.max(0, zoomLevels.findLastIndex((cell, index) => index <= defaultZoom && cell <= fit));
+  view.zoom = Math.max(0, zoomLevels.findLastIndex((cell, index) => index <= maxZoom && cell <= fit));
   updateZoomButtons();
 }
 
@@ -196,8 +305,8 @@ function resizeBoard() {
   board.height = Math.max(1, Math.round(height * ratio));
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  if (presetBounds) fitPreset();
-  else if (running) keepInView(ant);
+  if (presetBounds) fitGrid(presetBounds);
+  else if (running) keepInView(simulation.ants[0]);
   drawBoard();
 }
 
@@ -222,7 +331,7 @@ function setRunning(next) {
   updatePlayback();
   if (running) {
     presetBounds = null;
-    setPainting(false);
+    setEditMode(null);
     previousFrame = undefined;
     stepCredit = 0;
     frameId = requestAnimationFrame(animate);
@@ -244,13 +353,13 @@ function animate(timestamp) {
 }
 
 function advance(count) {
-  for (let i = 0; i < count; i++) ant.step(turns);
+  for (let i = 0; i < count; i++) simulation.step(turns);
   refreshPosition();
 }
 
 function refreshPosition() {
   presetBounds = null;
-  keepInView(ant);
+  keepInView(simulation.ants[0]);
   drawBoard();
   updateCounts();
 }
@@ -263,8 +372,8 @@ function takeStep() {
 
 function rewindStep() {
   setRunning(false);
-  if (ant.steps === 0) return;
-  ant.back();
+  if (simulation.steps === 0) return;
+  simulation.back();
   refreshPosition();
   announcePosition();
 }
@@ -274,11 +383,11 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   preset = name;
   const starting = presets[name];
   if (usePresetTurns && name !== 'blank') turns = [...starting.turns];
-  ant = new LangtonsAnt();
-  for (let i = 0; i < starting.steps; i++) ant.step(starting.turns);
-  paintCursor = { x: ant.x, y: ant.y };
-  presetBounds = ant.bounds();
-  fitPreset();
+  simulation = new LangtonsAnt();
+  for (let i = 0; i < starting.steps; i++) simulation.step(starting.turns);
+  editCursor = { ...simulation.ants[0] };
+  presetBounds = simulation.bounds();
+  fitGrid(presetBounds);
   for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
   renderPalette();
   drawBoard();
@@ -313,7 +422,7 @@ function renderPalette() {
       const next = Number(select.value);
       if (next === turns[index]) return;
       turns[index] = next;
-      ant.discardFuture();
+      simulation.discardFuture();
     });
     ruleList.append(row);
 
@@ -339,22 +448,28 @@ function renderPalette() {
   addColour.disabled = turns.length === cellColours.length;
 }
 
-function setPainting(next) {
-  if (painting === next) return;
-  painting = next;
-  if (painting) {
+function setEditMode(next) {
+  if (editMode === next) return;
+  editMode = next;
+  const editing = editMode !== null;
+  const painting = editMode === 'paint';
+  const placingAnts = editMode === 'place';
+  if (editing) {
     setRunning(false);
-    paintCursor = { x: Math.round(view.x), y: Math.round(view.y) };
+    editCursor = { x: Math.round(view.x), y: Math.round(view.y) };
   }
   paintButton.setAttribute('aria-pressed', String(painting));
-  board.classList.toggle('is-painting', painting);
-  board.setAttribute('role', painting ? 'application' : 'img');
-  board.setAttribute('aria-label', painting
-    ? 'Paint grid. Use arrow keys to move and Enter or Space to paint.'
-    : 'Simulation grid showing the ant and its trail');
-  board.title = painting ? 'Click or drag to paint cells' : 'Drag to pan the grid';
-  board.tabIndex = painting ? 0 : -1;
+  antButton.setAttribute('aria-pressed', String(placingAnts));
+  board.classList.toggle('is-editing', editing);
+  board.setAttribute('role', editing ? 'application' : 'img');
+  const editAction = painting ? 'paint' : 'add an ant';
+  board.setAttribute('aria-label', editing
+    ? `Simulation grid. Use arrow keys to move and Enter or Space to ${editAction}.`
+    : 'Simulation grid showing the ants and their trails');
+  board.title = editing ? `Click to ${editAction}` : 'Drag to pan the grid';
+  board.tabIndex = editing ? 0 : -1;
   paintTools.hidden = !painting;
+  antTools.hidden = !placingAnts;
   drawBoard();
 }
 
@@ -375,7 +490,7 @@ function cellAt(event) {
 }
 
 function brushColour(x, y) {
-  return paintColour.value === 'cycle' ? (ant.colourAt(x, y) + 1) % turns.length : Number(paintColour.value);
+  return paintColour.value === 'cycle' ? (simulation.colourAt(x, y) + 1) % turns.length : Number(paintColour.value);
 }
 
 function paintLine(from, to, colour) {
@@ -383,19 +498,35 @@ function paintLine(from, to, colour) {
   const dy = to.y - from.y;
   const distance = Math.max(Math.abs(dx), Math.abs(dy));
   for (let i = 1; i <= distance; i++) {
-    ant.paint(from.x + Math.round(dx * i / distance), from.y + Math.round(dy * i / distance), colour);
+    simulation.paint(from.x + Math.round(dx * i / distance), from.y + Math.round(dy * i / distance), colour);
   }
+}
+
+function placeAnt({ x, y }) {
+  simulation.addAnt(x, y);
+  presetBounds = null;
+  updateCounts();
+  announcement.textContent = `Ant added. ${antCount.textContent} ants on the grid.`;
 }
 
 board.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || gesture) return;
+
+  if (editMode === 'place') {
+    editCursor = cellAt(event);
+    placeAnt(editCursor);
+    board.focus({ preventScroll: true });
+    drawBoard();
+    return;
+  }
+
   board.setPointerCapture(event.pointerId);
-  if (painting) {
+  if (editMode === 'paint') {
     const point = cellAt(event);
     const colour = brushColour(point.x, point.y);
     gesture = { pointer: event.pointerId, type: 'paint', colour, last: point };
-    ant.paint(point.x, point.y, colour);
-    paintCursor = point;
+    simulation.paint(point.x, point.y, colour);
+    editCursor = point;
     presetBounds = null;
     board.focus({ preventScroll: true });
     drawBoard();
@@ -412,7 +543,7 @@ board.addEventListener('pointermove', (event) => {
     if (point.x === gesture.last.x && point.y === gesture.last.y) return;
     paintLine(gesture.last, point, gesture.colour);
     gesture.last = point;
-    paintCursor = point;
+    editCursor = point;
     updateCounts();
   } else {
     const dx = event.clientX - gesture.startX;
@@ -441,21 +572,29 @@ board.addEventListener('lostpointercapture', finishGesture);
 board.addEventListener('focus', drawBoard);
 board.addEventListener('blur', drawBoard);
 board.addEventListener('keydown', (event) => {
-  if (!painting) return;
+  if (!editMode) return;
   const heading = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(event.key);
   if (heading !== -1) {
     const [dx, dy] = directions[heading];
-    paintCursor.x += dx;
-    paintCursor.y += dy;
+    editCursor.x += dx;
+    editCursor.y += dy;
     presetBounds = null;
-    keepInView(paintCursor);
+    keepInView(editCursor);
   } else if (event.key === ' ' || event.key === 'Enter') {
-    const { x, y } = paintCursor;
-    const colour = brushColour(x, y);
-    ant.paint(x, y, colour);
-    presetBounds = null;
-    updateCounts();
-    announcement.textContent = `Painted ${cellColours[colour].name.toLowerCase()}. ${colouredCount.textContent} ${countLabel.textContent}.`;
+    if (editMode === 'place') {
+      if (!event.repeat) placeAnt(editCursor);
+    } else {
+      const { x, y } = editCursor;
+      const colour = brushColour(x, y);
+      simulation.paint(x, y, colour);
+      presetBounds = null;
+      updateCounts();
+      announcement.textContent = `Painted ${cellColours[colour].name.toLowerCase()}. ${colouredCount.textContent} ${countLabel.textContent}.`;
+    }
+  } else if (event.key === 'Escape') {
+    const activeTool = editMode === 'place' ? antButton : paintButton;
+    setEditMode(null);
+    activeTool.focus();
   } else {
     return;
   }
@@ -471,7 +610,7 @@ speedControl.addEventListener('input', updateSpeed);
 byId('restore-rules').addEventListener('click', () => {
   const startingTurns = presets[preset].turns;
   const defaults = turns.map((turn, index) => startingTurns[index] ?? colourDefaults[index]);
-  if (turns.some((turn, index) => turn !== defaults[index])) ant.discardFuture();
+  if (turns.some((turn, index) => turn !== defaults[index])) simulation.discardFuture();
   turns = defaults;
   renderPalette();
   announcement.textContent = 'Default movement rules restored.';
@@ -479,7 +618,7 @@ byId('restore-rules').addEventListener('click', () => {
 addColour.addEventListener('click', () => {
   const index = turns.length;
   turns.push(colourDefaults[index]);
-  ant.discardFuture();
+  simulation.discardFuture();
   renderPalette();
   updateCounts();
   if (addColour.disabled) ruleList.lastElementChild.querySelector('select').focus();
@@ -487,13 +626,14 @@ addColour.addEventListener('click', () => {
 });
 
 for (const button of presetButtons) button.addEventListener('click', () => loadPreset(button.dataset.preset, { usePresetTurns: true }));
-paintButton.addEventListener('click', () => setPainting(!painting));
+paintButton.addEventListener('click', () => setEditMode(editMode === 'paint' ? null : 'paint'));
+antButton.addEventListener('click', () => setEditMode(editMode === 'place' ? null : 'place'));
+saveButton.addEventListener('click', savePattern);
 zoomOut.addEventListener('click', () => changeZoom(-1));
 zoomIn.addEventListener('click', () => changeZoom(1));
 byId('centre').addEventListener('click', () => {
   presetBounds = null;
-  view.x = ant.x;
-  view.y = ant.y;
+  fitGrid(boundsOf(simulation.ants), view.zoom);
   drawBoard();
 });
 

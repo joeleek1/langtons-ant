@@ -2,9 +2,7 @@ const defaultTurns = Object.freeze([-1, 1]);
 const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 class LangtonsAnt {
-  x = 0;
-  y = 0;
-  heading = 0;
+  ants = [{ x: 0, y: 0, heading: 0 }];
   steps = 0;
   #cells = new Map();
   #moves = [];
@@ -16,6 +14,13 @@ class LangtonsAnt {
 
   colourAt(x, y) {
     return this.#cells.get(`${x},${y}`) ?? 0;
+  }
+
+  *colouredCells() {
+    for (const [key, colour] of this.#cells) {
+      const [x, y] = key.split(',').map(Number);
+      yield { x, y, colour };
+    }
   }
 
   #setColour(key, colour) {
@@ -31,44 +36,62 @@ class LangtonsAnt {
     }
   }
 
+  #editFrame() {
+    this.discardFuture();
+    if (!this.#edits.has(this.steps)) this.#edits.set(this.steps, { cells: new Map(), ants: [] });
+    return this.#edits.get(this.steps);
+  }
+
+  addAnt(x, y) {
+    const start = { x, y, heading: 0 };
+    this.#editFrame().ants.push(start);
+    this.ants.push({ ...start });
+  }
+
   paint(x, y, colour) {
     const previous = this.colourAt(x, y);
     if (previous === colour) return;
 
-    this.discardFuture();
-    if (!this.#edits.has(this.steps)) this.#edits.set(this.steps, new Map());
-    const edits = this.#edits.get(this.steps);
+    const { cells } = this.#editFrame();
     const key = `${x},${y}`;
-    const original = edits.get(key)?.before ?? previous;
-    if (original === colour) edits.delete(key);
-    else edits.set(key, { before: original, after: colour });
+    const original = cells.get(key)?.before ?? previous;
+    if (original === colour) cells.delete(key);
+    else cells.set(key, { before: original, after: colour });
     this.#setColour(key, colour);
   }
 
   #applyEdits(side) {
     const edits = this.#edits.get(this.steps);
     if (!edits) return;
-    for (const [key, change] of edits) this.#setColour(key, change[side]);
+    for (const [key, change] of edits.cells) this.#setColour(key, change[side]);
+    if (side === 'after') {
+      for (const ant of edits.ants) this.ants.push({ ...ant });
+    } else {
+      this.ants.length -= edits.ants.length;
+    }
+  }
+
+  #planMove(ant, turns) {
+    const colour = this.colourAt(ant.x, ant.y);
+    return {
+      beforeColour: colour,
+      afterColour: (colour + 1) % turns.length,
+      beforeHeading: ant.heading,
+      afterHeading: (ant.heading + turns[colour] + directions.length) % directions.length,
+    };
   }
 
   step(turns) {
-    let move = this.#moves[this.steps];
-    if (!move) {
-      const colour = this.colourAt(this.x, this.y);
-      move = {
-        beforeColour: colour,
-        afterColour: (colour + 1) % turns.length,
-        beforeHeading: this.heading,
-        afterHeading: (this.heading + turns[colour] + directions.length) % directions.length,
-      };
-      this.#moves.push(move);
+    const moves = this.#moves[this.steps] ?? [];
+    for (const [index, ant] of this.ants.entries()) {
+      const move = moves[index] ??= this.#planMove(ant, turns);
+      this.#setColour(`${ant.x},${ant.y}`, move.afterColour);
+      ant.heading = move.afterHeading;
+      const [dx, dy] = directions[ant.heading];
+      ant.x += dx;
+      ant.y += dy;
     }
-
-    this.#setColour(`${this.x},${this.y}`, move.afterColour);
-    this.heading = move.afterHeading;
-    const [dx, dy] = directions[this.heading];
-    this.x += dx;
-    this.y += dy;
+    this.#moves[this.steps] = moves;
     this.steps++;
     this.#applyEdits('after');
   }
@@ -77,28 +100,39 @@ class LangtonsAnt {
     if (this.steps === 0) return;
 
     this.#applyEdits('before');
-    const move = this.#moves[--this.steps];
-    const [dx, dy] = directions[move.afterHeading];
-    this.x -= dx;
-    this.y -= dy;
-    this.heading = move.beforeHeading;
-    this.#setColour(`${this.x},${this.y}`, move.beforeColour);
+    const moves = this.#moves[--this.steps];
+    // A later ant may have changed the same square, so undo in reverse order.
+    for (let index = moves.length - 1; index >= 0; index--) {
+      const ant = this.ants[index];
+      const move = moves[index];
+      const [dx, dy] = directions[move.afterHeading];
+      ant.x -= dx;
+      ant.y -= dy;
+      ant.heading = move.beforeHeading;
+      this.#setColour(`${ant.x},${ant.y}`, move.beforeColour);
+    }
+  }
+
+  *#patternPoints() {
+    yield* this.ants;
+    yield* this.colouredCells();
   }
 
   bounds() {
-    let minX = this.x;
-    let maxX = this.x;
-    let minY = this.y;
-    let maxY = this.y;
-
-    for (const key of this.#cells.keys()) {
-      const [x, y] = key.split(',').map(Number);
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
-    }
-
-    return { minX, maxX, minY, maxY };
+    return boundsOf(this.#patternPoints());
   }
+}
+
+function boundsOf(points) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const { x, y } of points) {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  return { minX, maxX, minY, maxY };
 }
