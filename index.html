@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f4">
+  <meta name="description" content="An interactive Langton’s ant simulation. Change the rules, draw on the grid, and see what patterns emerge.">
+  <title>Langton’s Ant · Maths Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="ant.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-ant" viewBox="0 0 24 24">
+      <path d="M10 6.4 7.5 3.5M14 6.4l2.5-2.9M9.4 10 6 8.2 4 5.8m5 7-4 .2-2 2.5m6.1-.2-3 2.5-.7 2.7M14.6 10 18 8.2l2-2.4m-5 7 4 .2 2 2.5m-6.1-.2 3 2.5.7 2.7" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="12" cy="8.1" rx="2.6" ry="2.3" fill="currentColor"/>
+      <ellipse cx="12" cy="12.3" rx="2.2" ry="2.1" fill="currentColor"/>
+      <ellipse cx="12" cy="17" rx="3.55" ry="3.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.9.65c0 1.85-3 2.2-3 3.9m0 3.2h.01"/></symbol>
+    <symbol id="icon-paint" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l4.75-.75L20 8a1.42 1.42 0 0 0 0-2l-2-2a1.42 1.42 0 0 0-2 0L4.75 15.25 4 20Z"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="icon-centre" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" fill="currentColor" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.8"/></symbol>
+    <symbol id="icon-step" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7V5Zm14 0v14"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.5 6.85M4 5v6h6"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon"><svg aria-hidden="true"><use href="#icon-ant"/></svg></span>
+        <span>Maths Lab</span>
+      </div>
+      <button class="button help-button" type="button" id="show-help">
+        <svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg> How it works
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="intro">
+      <h1>Langton’s <em>Ant</em></h1>
+      <p>Change the rules and see what one little ant can build.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="card board-card" aria-labelledby="board-title">
+        <div class="board-toolbar">
+          <h2 id="board-title">Simulation grid</h2>
+          <div class="board-tools">
+            <button class="button paint-button" id="paint" type="button" aria-label="Paint cells" aria-pressed="false" title="Paint cells on the grid">
+              <svg class="icon" aria-hidden="true"><use href="#icon-paint"/></svg><span>Paint cells</span>
+            </button>
+            <div class="zoom-tools" role="group" aria-label="Grid view">
+              <button class="button icon-button" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+              <button class="button icon-button" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+              <button class="button icon-button" id="centre" type="button" aria-label="Centre on the ant" title="Centre on the ant"><svg class="icon" aria-hidden="true"><use href="#icon-centre"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="paint-tools" id="paint-tools" hidden>
+          <label for="paint-colour">Paint colour</label>
+          <div class="select-wrap">
+            <select id="paint-colour"><option value="cycle">Next colour</option></select>
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </div>
+          <span>Click or drag on the grid.</span>
+        </div>
+        <div class="grid-frame">
+          <canvas id="board" role="img" aria-label="Simulation grid showing the ant and its trail" title="Drag to pan the grid">Your browser needs canvas support to show the simulation.</canvas>
+        </div>
+
+        <div class="board-footer">
+          <div class="legend" id="legend" aria-label="Grid legend"></div>
+          <div class="stats" aria-label="Simulation counts">
+            <span><b id="steps">640</b> steps</span>
+            <span><b id="coloured-count">82</b> <span id="count-label">blue cells</span></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Simulation controls">
+        <section class="card control-card" aria-labelledby="playback-title">
+          <div class="card-heading">
+            <h2 id="playback-title">Playback</h2>
+            <span id="play-status" class="play-status" role="status">Paused</span>
+          </div>
+          <div class="playback-buttons">
+            <button class="button primary-button" id="play" type="button"><svg class="icon" aria-hidden="true"><use id="play-icon" href="#icon-play"/></svg><span id="play-label">Play</span></button>
+            <button class="button step-button back-button" id="back" type="button" title="Go back one step" aria-keyshortcuts="ArrowLeft"><svg class="icon" aria-hidden="true"><use href="#icon-step"/></svg> Back</button>
+            <button class="button step-button" id="step" type="button" title="Go forward one step" aria-keyshortcuts="ArrowRight"><svg class="icon" aria-hidden="true"><use href="#icon-step"/></svg> Forward</button>
+            <button class="button icon-button reset-button" id="reset" type="button" aria-label="Reset board" title="Reset to the selected starting pattern"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
+          </div>
+          <div class="speed-control">
+            <div class="speed-label">
+              <label for="speed">Speed</label>
+              <output id="speed-label" for="speed" aria-live="off">24 steps/s</output>
+            </div>
+            <input id="speed" type="range" min="1" max="120" value="24" aria-valuetext="24 steps per second">
+            <div class="range-labels" aria-hidden="true"><span>Slow</span><span>Fast</span></div>
+          </div>
+        </section>
+
+        <section class="card control-card presets-card" aria-labelledby="presets-title">
+          <h2 id="presets-title">Starting pattern</h2>
+          <div class="presets" role="group" aria-label="Starting pattern">
+            <button class="preset" type="button" data-preset="blank" aria-pressed="false" title="Start on an empty grid with the current rules">Blank</button>
+            <button class="preset" type="button" data-preset="demo" aria-pressed="true" title="Start at step 640 under the original rules">Demo</button>
+            <button class="preset" type="button" data-preset="highway" aria-pressed="false" title="Start at step 11,000 under the original rules">Highway</button>
+            <button class="preset" type="button" data-preset="four-colours" aria-pressed="false" title="Explore four colours with left, left, right, right turns">4 colours</button>
+          </div>
+        </section>
+
+        <section class="card control-card rules-card" aria-labelledby="rules-title">
+          <div class="card-heading">
+            <h2 id="rules-title">Colour rules</h2>
+            <button class="text-button" id="restore-rules" type="button" title="Restore the default movement rules for these colours">Restore turns</button>
+          </div>
+          <div class="rule-list" id="rule-list"></div>
+          <template id="rule-template">
+            <div class="rule-row">
+              <label><span class="rule-swatch" aria-hidden="true"></span><span class="rule-name"></span></label>
+              <div class="select-wrap">
+                <select>
+                  <option value="-1">Turn left</option>
+                  <option value="1">Turn right</option>
+                  <option value="0">Go straight</option>
+                  <option value="2">Turn around</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+              </div>
+            </div>
+          </template>
+          <button class="button add-colour" id="add-colour" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add colour</button>
+          <p class="rule-note">The ant follows the square’s rule, cycles it to the next colour, then moves. The last colour goes back to white.</p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="shortcuts" aria-label="Keyboard shortcuts">
+      <span><kbd>Space</kbd> Play / pause</span>
+      <span><kbd>←</kbd> Back</span>
+      <span><kbd>→</kbd> Forward</span>
+      <span><kbd>R</kbd> Reset</span>
+    </div>
+    <p id="announcement" class="visually-hidden" role="status"></p>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="card-heading">
+      <h2 id="help-title">How it works</h2>
+      <form method="dialog"><button class="button icon-button" aria-label="Close instructions" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+    </div>
+    <p>The ant follows three instructions on every step.</p>
+    <ol>
+      <li><strong>Follow the square’s rule.</strong> Turn left, turn right, go straight, or turn around.</li>
+      <li><strong>Change the colour.</strong> Use the next colour in the list. The last colour cycles back to white.</li>
+      <li><strong>Move.</strong> Take one step in that direction.</li>
+    </ol>
+    <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Changing a rule or painting after going back starts a new path from that point.</p>
+    <p>Choose <strong>4 colours</strong> for a ready-made example. Choose <strong>Blank</strong> to try your current rules on an empty grid. <strong>Demo</strong> and <strong>Highway</strong> load the original two-colour rules.</p>
+    <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. With a keyboard, tab to the grid, move with the arrow keys, and press Enter or Space to paint.</p>
+    <p><strong>Reset</strong> reloads the selected starting pattern.</p>
+    <a class="paper-link" href="https://doi.org/10.1016/0167-2789(86)90237-X" target="_blank" rel="noopener">Read Langton’s original paper <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>
+  </dialog>
+</body>
+</html>
