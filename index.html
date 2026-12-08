@@ -174,6 +174,10 @@
             <div class="presets loop-presets" role="group" aria-label="Two-ant loops">
               <button class="preset" type="button" data-preset="two-ant-loop" aria-pressed="false" title="Two adjacent ants on a blank grid repeat every 28 steps">28-step loop</button>
               <button class="preset" type="button" data-preset="two-ant-offset-loop" aria-pressed="false" title="Place the second ant one square up and two right to repeat every 40 steps">40-step loop</button>
+              <button class="preset" type="button" data-preset="three-right-two-up" aria-pressed="false" title="Three squares right and two up. The whole board repeats every 4,724 steps.">3 right, 2 up</button>
+              <button class="preset" type="button" data-preset="three-left-two-up" aria-pressed="false" title="Three squares left and two up. The whole board repeats every 956 steps.">3 left, 2 up</button>
+              <button class="preset" type="button" data-preset="painted-square" aria-pressed="false" title="Two blue squares on a diagonal guide both ants around a four-step circuit">Painted diagonal</button>
+              <button class="preset" type="button" data-preset="painted-diamond" aria-pressed="false" title="Two ants follow the same painted diamond in opposite directions over 24 steps">Painted diamond</button>
             </div>
             <div class="seed-presets" role="group" aria-label="Blue and white starting grids">
               <button class="preset seed-preset" type="button" data-preset="chessboard" aria-pressed="false" title="Alternating blue and white squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Chessboard</button>
@@ -245,6 +249,8 @@
     <p>Use <strong>−</strong> to zoom out and see more of the grid. Drag the grid to move the view while the ants keep running. The view stays where you leave it. Use <strong>Centre on the ants</strong> to jump back and resume following them.</p>
     <p><strong>Six-ant start</strong> places six ants on an empty grid so a highway cycle begins at step 68. <strong>Ladder starter</strong> seeds 11 squares so a single ant begins a highway from its first move. <strong>Ladder reversal</strong> lets you watch a second ant catch the builder.</p>
     <p>The <strong>28-step loop</strong> starts two ants side by side. The <strong>40-step loop</strong> places the second ant one square up and two right. Each loop returns both ants and every tile to their starting state.</p>
+    <p><strong>3 right, 2 up</strong> makes a larger pattern and repeats at step 4,724. <strong>3 left, 2 up</strong> repeats at step 956.</p>
+    <p>Try <strong>Painted square</strong> or <strong>Painted diamond</strong> to watch two ants follow the same track in opposite directions. They restore the painted pattern at the end of each lap.</p>
     <p>Try <strong>Chessboard</strong>, <strong>Stripes</strong>, <strong>Dots</strong> or <strong>Frames</strong> to see how your current rules behave on a prepared blue-and-white grid.</p>
     <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. To paint or add ants with a keyboard, tab to the grid, move with the arrow keys, then press Enter or Space.</p>
     <p><strong>Reset</strong> reloads the selected starting pattern.</p>

@@ -38,6 +38,14 @@ Start with two upward-facing ants on a blank square grid. Use the classic rules 
 
 At the halfway point of each loop, the board is white and both ants face down. At the end, the board, positions and headings match the start exactly, so the same moves repeat. The step and heatmap counters keep counting. The 28-step run was the shortest exact return in a sweep of 625 placements from −12 to 12 on both axes, checked up to 30,000 steps each.
 
+### Featured experiment · Three across, two up
+
+Place the second ant three squares right and two up. The grid returns to white halfway through and the whole state repeats after **4,724 steps**. [Play the preset](https://joeleek1.github.io/langtons-ant/?preset=three-right-two-up) or [see the feature with screenshots and checkpoints](docs/three-across-two-up.md).
+
+### Painted tracks
+
+Two ants can follow the same drawn route in opposite directions. Try the [four-step Painted diagonal](https://joeleek1.github.io/langtons-ant/?preset=painted-square) or the [24-step Painted diamond](https://joeleek1.github.io/langtons-ant/?preset=painted-diamond). The [painting guide](docs/painted-loops.md) shows both layouts and explains how the ants restore the paint after each lap.
+
 ### Highways
 
 Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.

@@ -69,14 +69,20 @@ const maxRecentVisits = Number(recentVisits.max);
 const colourDefaults = [...defaultTurns, 1, 1, 0, 2];
 const seedSize = 16;
 const seedCentre = seedSize / 2;
-const ladderStarterCells = new Set([
+const ladderStarterCells = [
   '2,-3',
   '1,-2', '2,-2',
   '0,-1', '2,-1',
   '2,0', '3,0',
   '-2,1', '3,1',
   '1,2', '2,2',
-]);
+];
+
+function seedFromCoordinates(coordinates) {
+  const blue = new Set(coordinates);
+  return (column, row) => blue.has(`${column - seedCentre},${row - seedCentre}`);
+}
+
 const classicHighway = { steps: 11_000, turns: defaultTurns };
 const presets = {
   blank: {},
@@ -86,13 +92,25 @@ const presets = {
   'ladder-reversal': { ...classicHighway, addedAnts: [[17, 0]] },
   'two-ant-loop': { turns: defaultTurns, addedAnts: [[1, 0]] },
   'two-ant-offset-loop': { turns: defaultTurns, addedAnts: [[2, -1]] },
+  'three-right-two-up': { turns: defaultTurns, addedAnts: [[3, -2]] },
+  'three-left-two-up': { turns: defaultTurns, addedAnts: [[-3, -2]] },
+  'painted-square': {
+    turns: defaultTurns,
+    addedAnts: [[1, 0]],
+    seed: seedFromCoordinates(['0,0', '1,1']),
+  },
+  'painted-diamond': {
+    turns: defaultTurns,
+    addedAnts: [[4, -3]],
+    seed: seedFromCoordinates(['3,-2', '5,-2', '1,-1', '6,-1', '0,0', '6,0', '1,1', '5,1', '2,2', '3,2']),
+  },
   'six-ant-start': {
     turns: defaultTurns,
     addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]],
   },
   'ladder-starter': {
     turns: defaultTurns,
-    seed: (column, row) => ladderStarterCells.has(`${column - seedCentre},${row - seedCentre}`),
+    seed: seedFromCoordinates(ladderStarterCells),
   },
   chessboard: { seed: (column, row) => (column + row) % 2 === 1 },
   stripes: { seed: (_column, row) => Math.floor(row / 2) % 2 === 0 },
