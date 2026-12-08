@@ -22,6 +22,8 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 
 ## Experiment
 
+Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
+
 Open the [**Ladder reversal** preset](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. Both ants start in position at step 11,000. The [experiment write-up](docs/highway-reversal.md) explains the chase and gives checkpoints for the reversal.
 
 [Highway starting positions](docs/highway-starts.md) shows two blank-grid setups that grow early ladders, with screenshots of the placements and the resulting trails.

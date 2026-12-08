@@ -65,6 +65,15 @@ const minRecentVisits = Number(recentVisits.min);
 const maxRecentVisits = Number(recentVisits.max);
 const colourDefaults = [...defaultTurns, 1, 1, 0, 2];
 const seedSize = 16;
+const seedCentre = seedSize / 2;
+const ladderStarterCells = new Set([
+  '2,-3',
+  '1,-2', '2,-2',
+  '0,-1', '2,-1',
+  '2,0', '3,0',
+  '-2,1', '3,1',
+  '1,2', '2,2',
+]);
 const classicHighway = { steps: 11_000, turns: defaultTurns };
 const presets = {
   blank: {},
@@ -72,6 +81,10 @@ const presets = {
   highway: classicHighway,
   'four-colours': { steps: 12_000, turns: [-1, -1, 1, 1] },
   'ladder-reversal': { ...classicHighway, secondAnt: [17, 0] },
+  'ladder-starter': {
+    turns: defaultTurns,
+    seed: (column, row) => ladderStarterCells.has(`${column - seedCentre},${row - seedCentre}`),
+  },
   chessboard: { seed: (column, row) => (column + row) % 2 === 1 },
   stripes: { seed: (_column, row) => Math.floor(row / 2) % 2 === 0 },
   dots: { seed: (column, row) => column % 3 === 1 && row % 3 === 1 },
@@ -507,8 +520,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   if (usePresetTurns && presetTurns) turns = [...presetTurns];
   simulation = new LangtonsAnt();
   if (seed) {
-    const centre = seedSize / 2;
-    for (const [column, row] of seedSquares(seed)) simulation.paint(column - centre, row - centre, 1);
+    for (const [column, row] of seedSquares(seed)) simulation.paint(column - seedCentre, row - seedCentre, 1);
   }
   for (let i = 0; i < startingStep; i++) simulation.step(presetTurns);
   if (secondAnt) simulation.addAnt(...secondAnt);

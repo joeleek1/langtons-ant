@@ -1,5 +1,7 @@
 # Starting positions that grow early highways
 
+To grow a ladder from the first move, try the [engineered 11-square seed](fastest-highway.md).
+
 These two setups grow diagonal ladder trails from a blank grid. In both runs, the first ant starts at `(0, 0)` and both ants face up. Use the classic rules, left on white and right on blue. Positive `x` is right and positive `y` is down.
 
 Open [Langton’s Ant](https://joeleek1.github.io/langtons-ant/), choose **Demo** to load the classic rules, then choose **Blank**. Turn on **Heatmap** and hover or tap to find the second ant’s square. Use **Add ants** to place it, then turn off **Heatmap** and press **Play**.
