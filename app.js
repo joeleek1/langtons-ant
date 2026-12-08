@@ -84,6 +84,8 @@ const presets = {
   highway: classicHighway,
   'four-colours': { steps: 12_000, turns: [-1, -1, 1, 1] },
   'ladder-reversal': { ...classicHighway, addedAnts: [[17, 0]] },
+  'two-ant-loop': { turns: defaultTurns, addedAnts: [[1, 0]] },
+  'two-ant-offset-loop': { turns: defaultTurns, addedAnts: [[2, -1]] },
   'six-ant-start': {
     turns: defaultTurns,
     addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]],

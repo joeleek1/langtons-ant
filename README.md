@@ -27,6 +27,19 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 
 ## Experiment
 
+### Two-ant loops
+
+Start with two upward-facing ants on a blank square grid. Use the classic rules of left on white and right on blue, with the ant at `(0, 0)` moving first. Open either preset and press **Play**.
+
+| Preset | Second ant | Exact repeat |
+| --- | --- | ---: |
+| [28-step loop](https://joeleek1.github.io/langtons-ant/?preset=two-ant-loop) | `(1, 0)`, one right | 28 steps |
+| [40-step loop](https://joeleek1.github.io/langtons-ant/?preset=two-ant-offset-loop) | `(2, -1)`, one up and two right | 40 steps |
+
+At the halfway point of each loop, the board is white and both ants face down. At the end, the board, positions and headings match the start exactly, so the same moves repeat. The step and heatmap counters keep counting. The 28-step run was the shortest exact return in a sweep of 625 placements from −12 to 12 on both axes, checked up to 30,000 steps each.
+
+### Highways
+
 Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.
 
 [Two ants building one highway](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html) shows the shared 102-step ladder and the later trails visible around step 2,600, with screenshots and measured cycles.
