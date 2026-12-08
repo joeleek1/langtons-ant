@@ -27,6 +27,8 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 
 Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.
 
+[Two ants building one highway](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html) shows the shared 102-step ladder and the later trails visible around step 2,600, with screenshots and measured cycles.
+
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 
 Open the [**Ladder reversal** preset](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. Both ants start in position at step 11,000. The [experiment write-up](docs/highway-reversal.md) explains the chase and gives checkpoints for the reversal.

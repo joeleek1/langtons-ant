@@ -761,9 +761,9 @@ board.addEventListener('pointerdown', (event) => {
   }
 });
 
-board.addEventListener('pointermove', (event) => {
+document.addEventListener('pointermove', (event) => {
   if (!gesture) {
-    if (showHeatmap && event.pointerType !== 'touch') {
+    if (event.target === board && showHeatmap && event.pointerType !== 'touch') {
       hoveredPointer = { clientX: event.clientX, clientY: event.clientY };
       inspectedCell = null;
       updateSquareInspector();
@@ -771,6 +771,10 @@ board.addEventListener('pointermove', (event) => {
     return;
   }
   if (gesture.pointer !== event.pointerId) return;
+  if (event.pointerType === 'mouse' && !(event.buttons & 1)) {
+    finishGesture(event);
+    return;
+  }
   if (gesture.type === 'paint') {
     const point = cellAt(event);
     if (point.x === gesture.last.x && point.y === gesture.last.y) return;
@@ -806,9 +810,11 @@ function finishGesture(event) {
   board.classList.remove('is-panning');
 }
 
-board.addEventListener('pointerup', finishGesture);
-board.addEventListener('pointercancel', finishGesture);
-board.addEventListener('lostpointercapture', finishGesture);
+document.addEventListener('pointerup', finishGesture);
+document.addEventListener('pointercancel', finishGesture);
+board.addEventListener('lostpointercapture', (event) => {
+  if (!event.buttons) finishGesture(event);
+});
 board.addEventListener('pointerleave', () => {
   if (!hoveredPointer) return;
   hoveredPointer = null;
