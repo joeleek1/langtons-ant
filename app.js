@@ -34,6 +34,9 @@ const squareCoordinate = byId('square-coordinate');
 const boardNotice = byId('board-notice');
 const zoomOut = byId('zoom-out');
 const zoomIn = byId('zoom-in');
+const gridShape = byId('grid-shape');
+const squarePresets = byId('square-presets');
+const trianglePresets = byId('triangle-presets');
 const presetButtons = document.querySelectorAll('[data-preset]');
 const help = byId('help');
 const legend = byId('legend');
@@ -98,13 +101,17 @@ const presets = {
       return inset === 0 || inset === 5;
     },
   },
+  'triangle-demo': { shape: 'triangle', steps: 1_000, turns: defaultTurns },
+  'triangle-blank': { shape: 'triangle' },
 };
 const zoomLevels = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
 const defaultZoom = zoomLevels.indexOf(23);
 const formatNumber = new Intl.NumberFormat('en-GB').format;
 const view = { x: 0, y: 0, zoom: defaultZoom, following: true };
+const gridRuns = new Map();
 
 let simulation;
+let shape = 'square';
 let preset = 'demo';
 let turns = [...defaultTurns];
 let presetBounds;
@@ -123,21 +130,26 @@ let frameId;
 let previousFrame;
 let stepCredit = 0;
 
+function gridMetrics(cell) {
+  const triangular = shape === 'triangle';
+  return { cell, triangular, pitchX: triangular ? cell / 2 : cell, pitchY: triangular ? cell * Math.sqrt(3) / 2 : cell };
+}
+
 function geometry() {
-  const cell = zoomLevels[view.zoom];
+  const metrics = gridMetrics(zoomLevels[view.zoom]);
   return {
+    ...metrics,
     width,
     height,
-    cell,
-    originX: Math.round(width / 2 - (view.x + 0.5) * cell),
-    originY: Math.round(height / 2 - (view.y + 0.5) * cell),
+    originX: Math.round(width / 2 - view.x * metrics.pitchX - metrics.cell / 2),
+    originY: Math.round(height / 2 - (view.y + 0.5) * metrics.pitchY),
   };
 }
 
-function drawAnt(context, x, y, cell, heading) {
+function drawAnt(context, x, y, cell, angle) {
   context.save();
   context.translate(x + cell / 2, y + cell / 2);
-  context.rotate(heading * Math.PI / 2);
+  context.rotate(angle);
   context.scale(cell / 24, cell / 24);
 
   context.fillStyle = colours.ant;
@@ -177,12 +189,15 @@ function drawAnt(context, x, y, cell, heading) {
   context.restore();
 }
 
-function drawAnts(context, { cell, originX, originY, width, height }, minimumSize = 1) {
+function drawAnts(context, { cell, triangular, pitchX, pitchY, originX, originY, width, height }, minimumSize = 1) {
+  const markerSize = triangular ? cell * 0.63 : cell;
+  const headingAngle = Math.PI / (triangular ? 3 : 2);
   const occupied = new Map();
   for (const ant of simulation.ants) {
-    const x = originX + ant.x * cell;
-    const y = originY + ant.y * cell;
-    if (x + cell <= 0 || x >= width || y + cell <= 0 || y >= height) continue;
+    const yOffset = triangular ? (trianglePointsUp(ant.x, ant.y) ? 2 / 3 : 1 / 3) : 0.5;
+    const x = originX + ant.x * pitchX + cell / 2;
+    const y = originY + (ant.y + yOffset) * pitchY;
+    if (x + cell / 2 <= 0 || x - cell / 2 >= width || y + pitchY <= 0 || y - pitchY >= height) continue;
 
     const key = `${ant.x},${ant.y}`;
     const tile = occupied.get(key);
@@ -191,10 +206,10 @@ function drawAnts(context, { cell, originX, originY, width, height }, minimumSiz
   }
 
   for (const { x, y, heading, count } of occupied.values()) {
-    if (cell >= Math.max(2, minimumSize)) drawAnt(context, x, y, cell, heading);
+    if (markerSize >= Math.max(2, minimumSize)) drawAnt(context, x - markerSize / 2, y - markerSize / 2, markerSize, heading * headingAngle);
     else {
       context.fillStyle = colours.ant;
-      context.fillRect(Math.floor(x + (cell - minimumSize) / 2), Math.floor(y + (cell - minimumSize) / 2), minimumSize, minimumSize);
+      context.fillRect(Math.floor(x - minimumSize / 2), Math.floor(y - minimumSize / 2), minimumSize, minimumSize);
     }
 
     if (count < 2 || cell < 16) continue;
@@ -205,8 +220,8 @@ function drawAnts(context, { cell, originX, originY, width, height }, minimumSiz
     const label = formatNumber(count);
     const labelWidth = Math.min(cell, context.measureText(label).width + 5);
     const labelHeight = cell * 0.52;
-    const labelX = x + cell - labelWidth * 0.55;
-    const labelY = y + cell * 0.2;
+    const labelX = x + cell / 2 - labelWidth * 0.55;
+    const labelY = y - cell * 0.3;
     context.fillStyle = colours.ink;
     context.fillRect(labelX - labelWidth / 2, labelY - labelHeight / 2, labelWidth, labelHeight);
     context.fillStyle = 'white';
@@ -215,23 +230,60 @@ function drawAnts(context, { cell, originX, originY, width, height }, minimumSiz
   }
 }
 
-function drawGridLines(context, { cell, originX, originY, width, height }) {
+function drawGridLines(context, { cell, triangular, pitchX, pitchY, originX, originY, width, height }) {
   if (cell < 4) return;
 
   context.beginPath();
   context.lineWidth = 1;
   context.strokeStyle = cell < 8 ? '#70847e19' : '#70847e2c';
-  const firstX = ((originX % cell) + cell) % cell + 0.5;
-  const firstY = ((originY % cell) + cell) % cell + 0.5;
-  for (let x = firstX; x < width; x += cell) {
-    context.moveTo(x, 0);
-    context.lineTo(x, height);
+  const firstY = ((originY % pitchY) + pitchY) % pitchY + 0.5;
+  if (triangular) {
+    for (const slope of [-pitchX / pitchY, pitchX / pitchY]) {
+      const top = originX + pitchX - slope * originY;
+      const shift = slope * height;
+      const first = Math.floor((Math.min(0, -shift) - top) / cell);
+      const last = Math.ceil((width + Math.max(0, -shift) - top) / cell);
+      for (let column = first; column <= last; column++) {
+        const x = top + column * cell;
+        context.moveTo(x, 0);
+        context.lineTo(x + shift, height);
+      }
+    }
+  } else {
+    const firstX = ((originX % cell) + cell) % cell + 0.5;
+    for (let x = firstX; x < width; x += cell) {
+      context.moveTo(x, 0);
+      context.lineTo(x, height);
+    }
   }
-  for (let y = firstY; y < height; y += cell) {
+  for (let y = firstY; y < height; y += pitchY) {
     context.moveTo(0, y);
     context.lineTo(width, y);
   }
   context.stroke();
+}
+
+function traceTriangle(context, left, top, side, tileHeight, up) {
+  const tip = up ? top : top + tileHeight;
+  const base = up ? top + tileHeight : top;
+  context.beginPath();
+  context.moveTo(left + side / 2, tip);
+  context.lineTo(left + side, base);
+  context.lineTo(left, base);
+  context.closePath();
+}
+
+function fillTile(context, { cell, triangular, pitchX, pitchY, originX, originY }, x, y) {
+  const left = originX + x * pitchX;
+  const top = originY + y * pitchY;
+  if (triangular && cell >= 2) {
+    traceTriangle(context, left, top, cell, pitchY, trianglePointsUp(x, y));
+    context.fill();
+  } else if (cell < 1 || triangular) {
+    context.fillRect(Math.floor(left + cell / 2), Math.floor(top + pitchY / 2), 1, 1);
+  } else {
+    context.fillRect(left, top, cell, cell);
+  }
 }
 
 function usingRecentVisits() {
@@ -254,17 +306,17 @@ function viewEntries(recent) {
 
 function updateSquareInspector(grid = geometry()) {
   const point = showHeatmap && (hoveredPointer ? cellAt(hoveredPointer) : inspectedCell);
-  const { cell, originX, originY, width, height } = grid;
-  const x = point ? originX + point.x * cell : 0;
-  const y = point ? originY + point.y * cell : 0;
-  const visible = Boolean(point && x < width && y < height && x + cell > 0 && y + cell > 0);
+  const { cell, triangular, pitchX, pitchY, originX, originY, width, height } = grid;
+  const x = point ? originX + point.x * pitchX : 0;
+  const y = point ? originY + point.y * pitchY : 0;
+  const visible = Boolean(point && x < width && y < height && x + cell > 0 && y + pitchY > 0);
   squareInspector.hidden = !visible;
   squareHighlight.hidden = !visible;
   if (!visible) return;
 
   const count = recentHeatmap ? recentHeatmap.get(`${point.x},${point.y}`)?.count ?? 0 : simulation.visitsAt(point.x, point.y);
   const countText = `${formatNumber(count)} ${recentHeatmap ? 'recent ' : ''}visit${count === 1 ? '' : 's'}`;
-  const coordinate = `Square (${point.x}, ${point.y})`;
+  const coordinate = `${triangular ? 'Triangle' : 'Square'} (${point.x}, ${point.y})`;
   if (squareCount.textContent !== countText) squareCount.textContent = countText;
   if (squareCoordinate.textContent !== coordinate) squareCoordinate.textContent = coordinate;
 
@@ -273,13 +325,14 @@ function updateSquareInspector(grid = geometry()) {
   squareHighlight.style.left = `${left}px`;
   squareHighlight.style.top = `${top}px`;
   squareHighlight.style.width = `${Math.min(width, x + cell) - left}px`;
-  squareHighlight.style.height = `${Math.min(height, y + cell) - top}px`;
+  squareHighlight.style.height = `${Math.min(height, y + pitchY) - top}px`;
+  squareHighlight.dataset.tile = triangular ? (trianglePointsUp(point.x, point.y) ? 'up' : 'down') : 'square';
 
   const tooltipWidth = squareInspector.offsetWidth;
   const tooltipHeight = squareInspector.offsetHeight;
   const tooltipX = Math.max(6, Math.min(width - tooltipWidth - 6, x + (cell - tooltipWidth) / 2));
   const above = y - tooltipHeight - 6;
-  const tooltipY = above >= 6 ? above : Math.min(height - tooltipHeight - 6, y + cell + 6);
+  const tooltipY = above >= 6 ? above : Math.min(height - tooltipHeight - 6, y + pitchY + 6);
   squareInspector.style.left = `${tooltipX}px`;
   squareInspector.style.top = `${tooltipY}px`;
 }
@@ -288,21 +341,18 @@ function drawBoard() {
   if (!width || !height) return;
 
   const grid = geometry();
-  const { cell, originX, originY } = grid;
-  const firstX = Math.floor(-originX / cell);
-  const lastX = Math.ceil((width - originX) / cell);
-  const firstY = Math.floor(-originY / cell);
-  const lastY = Math.ceil((height - originY) / cell);
+  const { cell, triangular, originX, originY, pitchX, pitchY } = grid;
+  const firstX = Math.floor((-originX - cell + pitchX) / pitchX);
+  const lastX = Math.ceil((width - originX) / pitchX);
+  const firstY = Math.floor(-originY / pitchY);
+  const lastY = Math.ceil((height - originY) / pitchY);
   const logPeak = Math.log(simulation.peakVisits);
   recentHeatmap = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
   const visibleArea = (lastX - firstX) * (lastY - firstY);
   const markedSquares = recentHeatmap?.size ?? (showHeatmap ? simulation.visitedCount : simulation.colouredCount);
-  const pixelSize = Math.max(1, cell);
   const paintSquare = (x, y, value) => {
-    const left = originX + x * cell;
-    const top = originY + y * cell;
     context.fillStyle = cellFill(value, logPeak, recentHeatmap !== null);
-    context.fillRect(cell < 1 ? Math.floor(left) : left, cell < 1 ? Math.floor(top) : top, pixelSize, pixelSize);
+    fillTile(context, grid, x, y);
   };
 
   context.fillStyle = cellColours[0].fill;
@@ -330,8 +380,15 @@ function drawBoard() {
     context.strokeStyle = colours.ant;
     context.lineWidth = 2;
     context.setLineDash([3, 2]);
-    const inset = Math.min(1, cell / 4);
-    context.strokeRect(originX + editCursor.x * cell + inset, originY + editCursor.y * cell + inset, cell - 2 * inset, cell - 2 * inset);
+    const left = originX + editCursor.x * pitchX;
+    const top = originY + editCursor.y * pitchY;
+    if (triangular) {
+      traceTriangle(context, left, top, cell, pitchY, trianglePointsUp(editCursor.x, editCursor.y));
+      context.stroke();
+    } else {
+      const inset = Math.min(1, cell / 4);
+      context.strokeRect(left + inset, top + inset, cell - 2 * inset, cell - 2 * inset);
+    }
     context.restore();
   }
   updateSquareInspector(grid);
@@ -340,17 +397,19 @@ function drawBoard() {
 function savePattern() {
   const recent = recentHeatmap;
   const { minX, maxX, minY, maxY } = simulation.bounds(viewEntries(recent));
-  const columns = maxX - minX + 3;
-  const rows = maxY - minY + 3;
+  const unit = gridMetrics(1);
+  const columns = (maxX - minX + 2) * unit.pitchX + unit.cell;
+  const rows = (maxY - minY + 3) * unit.pitchY;
   const maxImageSide = 4096;
   const maxScale = maxImageSide / Math.max(columns, rows);
   const cell = maxScale < 1 ? maxScale : Math.min(24, Math.floor(maxScale));
   const image = document.createElement('canvas');
   image.width = Math.min(maxImageSide, Math.ceil(columns * cell));
   image.height = Math.min(maxImageSide, Math.ceil(rows * cell));
-  const grid = { cell, originX: (1 - minX) * cell, originY: (1 - minY) * cell, width: image.width, height: image.height };
+  const metrics = gridMetrics(cell);
+  const grid = { ...metrics, originX: (1 - minX) * metrics.pitchX, originY: (1 - minY) * metrics.pitchY, width: image.width, height: image.height };
   const imageContext = image.getContext('2d');
-  const filename = `langtons-ant-${recent ? 'recent-heatmap-' : showHeatmap ? 'heatmap-' : ''}step-${simulation.steps}.png`;
+  const filename = `langtons-ant-${grid.triangular ? 'triangles-' : ''}${recent ? 'recent-heatmap-' : showHeatmap ? 'heatmap-' : ''}step-${simulation.steps}.png`;
   const logPeak = Math.log(simulation.peakVisits);
 
   boardNotice.hidden = true;
@@ -364,7 +423,7 @@ function savePattern() {
   imageContext.fillRect(0, 0, image.width, image.height);
   for (const { x, y, value } of viewEntries(recent)) {
     imageContext.fillStyle = cellFill(recent ? value.weight : value, logPeak, recent !== null);
-    imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
+    fillTile(imageContext, grid, x, y);
   }
   drawGridLines(imageContext, grid);
   drawAnts(imageContext, grid);
@@ -398,13 +457,14 @@ function updateCounts() {
   antLabel.textContent = simulation.ants.length === 1 ? 'ant' : 'ants';
   steps.textContent = formatNumber(simulation.steps);
   colouredCount.textContent = formatNumber(simulation.colouredCount);
-  countLabel.textContent = turns.length === 2 ? 'blue cells' : 'coloured cells';
+  countLabel.textContent = `${turns.length === 2 ? 'blue' : 'coloured'} ${shape === 'triangle' ? 'triangles' : 'cells'}`;
   backButton.disabled = simulation.steps === 0;
   if (showHeatmap) updateHeatmapLegend();
 }
 
 function announcePosition() {
-  const heading = ['north', 'east', 'south', 'west'][simulation.ants[0].heading];
+  const headings = shape === 'triangle' ? ['north', 'northeast', 'southeast', 'south', 'southwest', 'northwest'] : ['north', 'east', 'south', 'west'];
+  const heading = headings[simulation.ants[0].heading];
   const antStatus = simulation.ants.length === 1 ? `The ant faces ${heading}.` : `${antCount.textContent} ants.`;
   const peak = simulation.peakVisits;
   const heatStatus = usingRecentVisits() ? `Showing up to ${formatNumber(recentLimit)} recent visits.`
@@ -418,7 +478,8 @@ function updateZoomButtons() {
 }
 
 function fitGrid({ minX, maxX, minY, maxY }, maxZoom = defaultZoom) {
-  const fit = Math.min(width / (maxX - minX + 5), height / (maxY - minY + 5));
+  const unit = gridMetrics(1);
+  const fit = Math.min(width / ((maxX - minX + 4) * unit.pitchX + unit.cell), height / ((maxY - minY + 5) * unit.pitchY));
   view.x = (minX + maxX) / 2;
   view.y = (minY + maxY) / 2;
   view.zoom = Math.max(0, zoomLevels.findLastIndex((cell, index) => index <= maxZoom && cell <= fit));
@@ -440,9 +501,9 @@ function resizeBoard() {
 }
 
 function keepInView(point) {
-  const cell = zoomLevels[view.zoom];
-  const xLimit = Math.max(1, Math.floor(width / (2 * cell)) - 3);
-  const yLimit = Math.max(1, Math.floor(height / (2 * cell)) - 3);
+  const { pitchX, pitchY } = gridMetrics(zoomLevels[view.zoom]);
+  const xLimit = Math.max(1, Math.floor(width / (2 * pitchX)) - 3);
+  const yLimit = Math.max(1, Math.floor(height / (2 * pitchY)) - 3);
   view.x = Math.max(point.x - xLimit, Math.min(view.x, point.x + xLimit));
   view.y = Math.max(point.y - yLimit, Math.min(view.y, point.y + yLimit));
 }
@@ -535,6 +596,13 @@ function drawPresetPreviews() {
   }
 }
 
+function refreshPresetControls() {
+  for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === preset));
+  renderPalette();
+  drawBoard();
+  updateCounts();
+}
+
 function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   setRunning(false);
   const { steps: startingStep = 0, turns: presetTurns, seed, addedAnts = [] } = presets[name];
@@ -544,7 +612,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   }
   preset = name;
   if (usePresetTurns && presetTurns) turns = [...presetTurns];
-  simulation = new LangtonsAnt();
+  simulation = new LangtonsAnt(shape);
   if (seed) {
     for (const [column, row] of seedSquares(seed)) simulation.paint(column - seedCentre, row - seedCentre, 1);
   }
@@ -555,11 +623,45 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   view.following = true;
   presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
   fitGrid(presetBounds);
-  for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
-  renderPalette();
-  drawBoard();
-  updateCounts();
+  refreshPresetControls();
   if (announce) announcePosition();
+}
+
+function updateGridControls() {
+  gridShape.value = shape;
+  trianglePresets.hidden = shape !== 'triangle';
+  squarePresets.hidden = shape === 'triangle';
+  byId('board-title').textContent = shape === 'triangle' ? 'Triangular grid' : 'Simulation grid';
+  byId('triangle-rules').hidden = shape !== 'triangle';
+  updateBoardLabel();
+}
+
+function switchGrid(next) {
+  if (next === shape) return;
+  setRunning(false);
+  setEditMode(null);
+  gesture = null;
+  board.classList.remove('is-panning');
+  gridRuns.set(shape, { simulation, preset, turns, presetBounds, view: { ...view } });
+  shape = next;
+  hoveredPointer = null;
+  inspectedCell = null;
+  updateGridControls();
+
+  const saved = gridRuns.get(shape);
+  if (!saved) {
+    loadPreset(shape === 'triangle' ? 'triangle-demo' : 'demo', { usePresetTurns: true });
+    return;
+  }
+  ({ simulation, preset, turns, presetBounds } = saved);
+  Object.assign(view, saved.view);
+  if (presetBounds) {
+    presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
+    fitGrid(presetBounds);
+  }
+  updateZoomButtons();
+  refreshPresetControls();
+  announcePosition();
 }
 
 function updateSpeed() {
@@ -581,9 +683,14 @@ function renderPalette() {
     const row = ruleTemplate.content.cloneNode(true);
     const select = row.querySelector('select');
     select.id = `${colour.name.toLowerCase()}-rule`;
+    if (shape === 'triangle') {
+      select.querySelector('[value="0"]').remove();
+      select.querySelector('[value="-1"]').textContent = 'Turn left 60°';
+      select.querySelector('[value="1"]').textContent = 'Turn right 60°';
+    }
     select.value = turns[index];
     row.querySelector('label').htmlFor = select.id;
-    row.querySelector('.rule-name').textContent = `${colour.name} square`;
+    row.querySelector('.rule-name').textContent = `${colour.name} ${shape === 'triangle' ? 'triangle' : 'square'}`;
     row.querySelector('.rule-swatch').style.setProperty('--cell-colour', colour.fill);
     select.addEventListener('change', () => {
       const next = Number(select.value);
@@ -649,7 +756,8 @@ function updateBoardLabel() {
     board.setAttribute('aria-label', `Simulation grid. Use arrow keys to move and Enter or Space to ${action}.`);
   } else {
     const heatLabel = usingRecentVisits() ? 'Fading heatmap of recent ant visits' : 'Heatmap of ant visits';
-    board.setAttribute('aria-label', showHeatmap ? `${heatLabel}. Use arrow keys to inspect squares.` : 'Simulation grid showing the ants and their trails');
+    const tiles = shape === 'triangle' ? 'triangles' : 'squares';
+    board.setAttribute('aria-label', showHeatmap ? `${heatLabel}. Use arrow keys to inspect ${tiles}.` : `Grid of ${tiles} showing the ants and their trails`);
     board.title = showHeatmap ? '' : 'Drag to pan the grid';
   }
 }
@@ -703,11 +811,16 @@ function changeZoom(offset) {
 
 function cellAt(event) {
   const rect = board.getBoundingClientRect();
-  const { cell, originX, originY } = geometry();
-  return {
-    x: Math.floor((event.clientX - rect.left - originX) / cell),
-    y: Math.floor((event.clientY - rect.top - originY) / cell),
-  };
+  const { triangular, pitchX, pitchY, originX, originY } = geometry();
+  const column = (event.clientX - rect.left - originX) / pitchX;
+  const row = (event.clientY - rect.top - originY) / pitchY;
+  const x = Math.floor(column);
+  const y = Math.floor(row);
+  if (!triangular) return { x, y };
+
+  const fraction = row - y;
+  const leftEdge = trianglePointsUp(x, y) ? 1 - fraction : fraction;
+  return { x: column - x >= leftEdge ? x : x - 1, y };
 }
 
 function brushColour(x, y) {
@@ -792,8 +905,9 @@ document.addEventListener('pointermove', (event) => {
     view.following = false;
     presetBounds = null;
     board.classList.add('is-panning');
-    view.x = gesture.x - dx / zoomLevels[view.zoom];
-    view.y = gesture.y - dy / zoomLevels[view.zoom];
+    const { pitchX, pitchY } = gridMetrics(zoomLevels[view.zoom]);
+    view.x = gesture.x - dx / pitchX;
+    view.y = gesture.y - dy / pitchY;
   }
   drawBoard();
 });
@@ -876,9 +990,15 @@ backButton.addEventListener('click', rewindStep);
 byId('step').addEventListener('click', takeStep);
 byId('reset').addEventListener('click', () => loadPreset(preset));
 speedControl.addEventListener('input', updateSpeed);
+gridShape.addEventListener('change', () => switchGrid(gridShape.value));
+
+function defaultTurn(index) {
+  const turn = presets[preset].turns?.[index] ?? colourDefaults[index];
+  return shape === 'triangle' && turn === 0 ? 2 : turn;
+}
+
 byId('restore-rules').addEventListener('click', () => {
-  const startingTurns = presets[preset].turns ?? defaultTurns;
-  const defaults = turns.map((turn, index) => startingTurns[index] ?? colourDefaults[index]);
+  const defaults = turns.map((_, index) => defaultTurn(index));
   if (turns.some((turn, index) => turn !== defaults[index])) simulation.discardFuture();
   turns = defaults;
   renderPalette();
@@ -886,7 +1006,7 @@ byId('restore-rules').addEventListener('click', () => {
 });
 addColour.addEventListener('click', () => {
   const index = turns.length;
-  turns.push(colourDefaults[index]);
+  turns.push(defaultTurn(index));
   simulation.discardFuture();
   renderPalette();
   updateCounts();
@@ -949,9 +1069,13 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-const linkedPreset = new URLSearchParams(window.location.search).get('preset');
+const query = new URLSearchParams(window.location.search);
+const linkedPreset = query.get('preset');
+const initialPreset = Object.hasOwn(presets, linkedPreset) ? linkedPreset : query.get('grid') === 'triangle' ? 'triangle-demo' : preset;
+shape = presets[initialPreset].shape ?? 'square';
 drawPresetPreviews();
-loadPreset(Object.hasOwn(presets, linkedPreset) ? linkedPreset : preset, { usePresetTurns: true, announce: false });
+updateGridControls();
+loadPreset(initialPreset, { usePresetTurns: true, announce: false });
 updateSpeed();
 resizeBoard();
 new ResizeObserver(resizeBoard).observe(board);

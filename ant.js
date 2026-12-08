@@ -1,5 +1,10 @@
 const defaultTurns = Object.freeze([-1, 1]);
 const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const triangleDirections = [[0, -1], [1, 0], [1, 0], [0, 1], [-1, 0], [-1, 0]];
+
+function trianglePointsUp(x, y) {
+  return (x + y) % 2 === 0;
+}
 
 class LangtonsAnt {
   ants = [{ x: 0, y: 0, heading: 0 }];
@@ -9,6 +14,11 @@ class LangtonsAnt {
   #peakVisits = 0;
   #history = [];
   #edits = new Map();
+  #directions;
+
+  constructor(shape = 'square') {
+    this.#directions = shape === 'triangle' ? triangleDirections : directions;
+  }
 
   get colouredCount() {
     return this.#cells.size;
@@ -75,7 +85,8 @@ class LangtonsAnt {
   }
 
   addAnt(x, y) {
-    const start = { x, y, heading: 0 };
+    const heading = this.#directions === triangleDirections && !trianglePointsUp(x, y) ? 3 : 0;
+    const start = { x, y, heading };
     this.#editFrame().ants.push(start);
     this.ants.push({ ...start });
   }
@@ -106,12 +117,14 @@ class LangtonsAnt {
   #planMove(ant, turns) {
     const key = `${ant.x},${ant.y}`;
     const colour = this.#cells.get(key) ?? 0;
+    const headings = this.#directions.length;
+    const turn = turns[colour] === 2 ? headings / 2 : turns[colour];
     return {
       key,
       beforeColour: colour,
       afterColour: (colour + 1) % turns.length,
       beforeHeading: ant.heading,
-      afterHeading: (ant.heading + turns[colour] + directions.length) % directions.length,
+      afterHeading: (ant.heading + turn + headings) % headings,
     };
   }
 
@@ -126,7 +139,7 @@ class LangtonsAnt {
       this.#peakVisits = Math.max(this.#peakVisits, visits);
       this.#setColour(key, move.afterColour);
       ant.heading = move.afterHeading;
-      const [dx, dy] = directions[ant.heading];
+      const [dx, dy] = this.#directions[ant.heading];
       ant.x += dx;
       ant.y += dy;
     }
@@ -144,7 +157,7 @@ class LangtonsAnt {
     for (let index = moves.length - 1; index >= 0; index--) {
       const ant = this.ants[index];
       const move = moves[index];
-      const [dx, dy] = directions[move.afterHeading];
+      const [dx, dy] = this.#directions[move.afterHeading];
       ant.x -= dx;
       ant.y -= dy;
       ant.heading = move.beforeHeading;

@@ -8,6 +8,8 @@ Open the link and select **Play** to run the demo. Choose **Blank** to start fro
 
 Choose **Chessboard**, **Stripes**, **Dots** or **Frames** to start with a 16 × 16 blue-and-white pattern. These grids use your current colour rules, so you can compare how the same ant behaves on different starting squares.
 
+[**Try the triangular grid**](https://joeleek1.github.io/langtons-ant/?grid=triangle), or choose **Triangles** under **Starting pattern**. Each triangle shares three edges. An ant can turn 60° left or right, or reverse through the edge it entered. The app keeps each grid’s run as you switch shapes.
+
 ## How it works
 
 An ant reads the colour of its square and follows that colour’s movement rule. It changes the square to the next colour in the list, then moves one square. In the classic demo, it turns left on white, turns right on blue, and cycles between those two colours.

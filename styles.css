@@ -195,6 +195,9 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
   border-radius: 2px;
   box-shadow: inset 0 0 0 1px #fff;
 }
+.square-highlight:not([data-tile="square"]) { border: 0; border-radius: 0; box-shadow: none; background: #24303848; }
+.square-highlight[data-tile="up"] { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.square-highlight[data-tile="down"] { clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 .square-inspector {
   z-index: 2;
@@ -373,7 +376,8 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
 .add-colour { min-height: 30px; margin-top: 10px; padding-inline: 8px; color: var(--blue-dark); font-size: 12px; }
 .add-colour .icon { width: 14px; height: 14px; }
 .rule-note { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.presets-card h2 { margin-bottom: 12px; }
+.preset-heading { display: flex; justify-content: space-between; align-items: center; gap: 9px; margin-bottom: 12px; }
+.preset-heading select { width: 100px; }
 
 .presets {
   display: grid;
@@ -384,6 +388,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
   border-radius: 9px;
   background: #f2f4f0;
 }
+.triangle-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .preset {
   min-width: 0;

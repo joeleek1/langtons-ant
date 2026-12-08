@@ -145,30 +145,45 @@
         </section>
 
         <section class="card control-card presets-card" aria-labelledby="presets-title">
-          <h2 id="presets-title">Starting pattern</h2>
-          <div class="presets" role="group" aria-label="Starting pattern">
-            <button class="preset" type="button" data-preset="blank" aria-pressed="false" title="Start on an empty grid with the current rules">Blank</button>
-            <button class="preset" type="button" data-preset="demo" aria-pressed="true" title="Start at step 640 under the original rules">Demo</button>
-            <button class="preset" type="button" data-preset="highway" aria-pressed="false" title="Start at step 11,000 under the original rules">Highway</button>
-            <button class="preset" type="button" data-preset="four-colours" aria-pressed="false" title="Explore four colours with left, left, right, right turns">4 colours</button>
+          <div class="preset-heading">
+            <h2 id="presets-title">Starting pattern</h2>
+            <div class="select-wrap">
+              <select id="grid-shape" aria-label="Grid shape">
+                <option value="square">Squares</option>
+                <option value="triangle">Triangles</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </div>
           </div>
-          <button class="preset ladder-preset" type="button" data-preset="ladder-reversal" aria-pressed="false" title="Start with both ants in position. Press Play to watch the ladder reverse.">
-            <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
-            <span>Ladder reversal</span><span class="preset-detail">2 ants</span>
-          </button>
-          <button class="preset ladder-preset" type="button" data-preset="six-ant-start" aria-pressed="false" title="Start with six ants on a blank grid. The ladder cycle begins at step 68.">
-            <svg class="ant-icon" aria-hidden="true"><use href="#icon-ant"/></svg>
-            <span>Six-ant start</span><span class="preset-detail">Ladder at step 68</span>
-          </button>
-          <a class="experiment-link" href="docs/six-ant-highways.html">See the six-ant experiment</a>
-          <div class="seed-presets" role="group" aria-label="Blue and white starting grids">
-            <button class="preset seed-preset" type="button" data-preset="chessboard" aria-pressed="false" title="Alternating blue and white squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Chessboard</button>
-            <button class="preset seed-preset" type="button" data-preset="stripes" aria-pressed="false" title="Alternating pairs of blue and white rows"><canvas class="preset-preview" aria-hidden="true"></canvas>Stripes</button>
-            <button class="preset seed-preset" type="button" data-preset="dots" aria-pressed="false" title="Evenly spaced blue squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Dots</button>
-            <button class="preset seed-preset" type="button" data-preset="frames" aria-pressed="false" title="Two nested square frames"><canvas class="preset-preview" aria-hidden="true"></canvas>Frames</button>
-            <button class="preset seed-preset starter-preset" type="button" data-preset="ladder-starter" aria-pressed="false" title="Grow a ladder from the first move using the classic rules">
-              <canvas class="preset-preview" aria-hidden="true"></canvas><span>Ladder starter</span><span class="preset-detail">11 blue squares</span>
+          <div id="square-presets">
+            <div class="presets" role="group" aria-label="Starting pattern">
+              <button class="preset" type="button" data-preset="blank" aria-pressed="false" title="Start on an empty grid with the current rules">Blank</button>
+              <button class="preset" type="button" data-preset="demo" aria-pressed="true" title="Start at step 640 under the original rules">Demo</button>
+              <button class="preset" type="button" data-preset="highway" aria-pressed="false" title="Start at step 11,000 under the original rules">Highway</button>
+              <button class="preset" type="button" data-preset="four-colours" aria-pressed="false" title="Explore four colours with left, left, right, right turns">4 colours</button>
+            </div>
+            <button class="preset ladder-preset" type="button" data-preset="ladder-reversal" aria-pressed="false" title="Start with both ants in position. Press Play to watch the ladder reverse.">
+              <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
+              <span>Ladder reversal</span><span class="preset-detail">2 ants</span>
             </button>
+            <button class="preset ladder-preset" type="button" data-preset="six-ant-start" aria-pressed="false" title="Start with six ants on a blank grid. The ladder cycle begins at step 68.">
+              <svg class="ant-icon" aria-hidden="true"><use href="#icon-ant"/></svg>
+              <span>Six-ant start</span><span class="preset-detail">Ladder at step 68</span>
+            </button>
+            <a class="experiment-link" href="docs/six-ant-highways.html">See the six-ant experiment</a>
+            <div class="seed-presets" role="group" aria-label="Blue and white starting grids">
+              <button class="preset seed-preset" type="button" data-preset="chessboard" aria-pressed="false" title="Alternating blue and white squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Chessboard</button>
+              <button class="preset seed-preset" type="button" data-preset="stripes" aria-pressed="false" title="Alternating pairs of blue and white rows"><canvas class="preset-preview" aria-hidden="true"></canvas>Stripes</button>
+              <button class="preset seed-preset" type="button" data-preset="dots" aria-pressed="false" title="Evenly spaced blue squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Dots</button>
+              <button class="preset seed-preset" type="button" data-preset="frames" aria-pressed="false" title="Two nested square frames"><canvas class="preset-preview" aria-hidden="true"></canvas>Frames</button>
+              <button class="preset seed-preset starter-preset" type="button" data-preset="ladder-starter" aria-pressed="false" title="Grow a ladder from the first move using the classic rules">
+                <canvas class="preset-preview" aria-hidden="true"></canvas><span>Ladder starter</span><span class="preset-detail">11 blue squares</span>
+              </button>
+            </div>
+          </div>
+          <div class="presets triangle-presets" id="triangle-presets" role="group" aria-label="Triangular starting pattern" hidden>
+            <button class="preset" type="button" data-preset="triangle-blank" aria-pressed="false" title="Start on a blank triangular grid">Blank</button>
+            <button class="preset" type="button" data-preset="triangle-demo" aria-pressed="false" title="Explore the triangular grid at step 1,000">Demo</button>
           </div>
         </section>
 
@@ -193,7 +208,8 @@
             </div>
           </template>
           <button class="button add-colour" id="add-colour" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add colour</button>
-          <p class="rule-note">The ant follows the square’s rule, cycles it to the next colour, then moves. The last colour goes back to white.</p>
+          <p class="rule-note">The ant follows the tile’s rule, cycles it to the next colour, then moves. The last colour goes back to white.</p>
+          <p class="rule-note" id="triangle-rules" hidden>Each triangle has three edges. Turn left or right 60°, or turn around to return through the entry edge.</p>
         </section>
       </aside>
     </div>
@@ -214,11 +230,12 @@
     </div>
     <p>Each ant follows three instructions on every step.</p>
     <ol>
-      <li><strong>Follow the square’s rule.</strong> Turn left, turn right, go straight, or turn around.</li>
+      <li><strong>Follow the tile’s rule.</strong> Turn left, turn right, or turn around. Squares also allow going straight.</li>
       <li><strong>Change the colour.</strong> Use the next colour in the list. The last colour cycles back to white.</li>
-      <li><strong>Move.</strong> Take one step in that direction.</li>
+      <li><strong>Move.</strong> Cross an edge into the next tile.</li>
     </ol>
-    <p>Use <strong>Add ants</strong> to place ants on the grid. New ants face up. They all share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
+    <p>Use <strong>Add ants</strong> to place ants on the grid. They share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
+    <p>Choose <strong>Triangles</strong> under <strong>Starting pattern</strong> to try a grid with three neighbours per tile. The ant can turn 60° left or right, or reverse. Switch between shapes to resume either run.</p>
     <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run. <strong>Recent visits</strong> fades older visits as the ants move. Hover or tap a square for its exact count and coordinates. To inspect with a keyboard, tab to the grid and use the arrow keys. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
     <p>Use <strong>−</strong> to zoom out and see more of the grid. Drag the grid to move the view while the ants keep running. The view stays where you leave it. Use <strong>Centre on the ants</strong> to jump back and resume following them.</p>
