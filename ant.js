@@ -5,22 +5,36 @@ class LangtonsAnt {
   ants = [{ x: 0, y: 0, heading: 0 }];
   steps = 0;
   #cells = new Map();
-  #moves = [];
+  #visits = new Map();
+  #peakVisits = 0;
+  #history = [];
   #edits = new Map();
 
   get colouredCount() {
     return this.#cells.size;
   }
 
+  get peakVisits() {
+    return this.#peakVisits;
+  }
+
   colourAt(x, y) {
     return this.#cells.get(`${x},${y}`) ?? 0;
   }
 
-  *colouredCells() {
-    for (const [key, colour] of this.#cells) {
+  visitsAt(x, y) {
+    return this.#visits.get(`${x},${y}`) ?? 0;
+  }
+
+  *#cellEntries(cells) {
+    for (const [key, value] of cells) {
       const [x, y] = key.split(',').map(Number);
-      yield { x, y, colour };
+      yield { x, y, value };
     }
+  }
+
+  cellEntries(heatmap = false) {
+    return this.#cellEntries(heatmap ? this.#visits : this.#cells);
   }
 
   #setColour(key, colour) {
@@ -29,8 +43,8 @@ class LangtonsAnt {
   }
 
   discardFuture() {
-    if (this.#moves.length === this.steps) return;
-    this.#moves.length = this.steps;
+    if (this.#history.length === this.steps) return;
+    this.#history.length = this.steps;
     for (const step of this.#edits.keys()) {
       if (step > this.steps) this.#edits.delete(step);
     }
@@ -82,16 +96,21 @@ class LangtonsAnt {
   }
 
   step(turns) {
-    const moves = this.#moves[this.steps] ?? [];
+    const moves = this.#history[this.steps]?.moves ?? [];
+    const previousPeak = this.#peakVisits;
     for (const [index, ant] of this.ants.entries()) {
       const move = moves[index] ??= this.#planMove(ant, turns);
-      this.#setColour(`${ant.x},${ant.y}`, move.afterColour);
+      const key = `${ant.x},${ant.y}`;
+      const visits = (this.#visits.get(key) ?? 0) + 1;
+      this.#visits.set(key, visits);
+      this.#peakVisits = Math.max(this.#peakVisits, visits);
+      this.#setColour(key, move.afterColour);
       ant.heading = move.afterHeading;
       const [dx, dy] = directions[ant.heading];
       ant.x += dx;
       ant.y += dy;
     }
-    this.#moves[this.steps] = moves;
+    this.#history[this.steps] = { moves, previousPeak };
     this.steps++;
     this.#applyEdits('after');
   }
@@ -100,7 +119,7 @@ class LangtonsAnt {
     if (this.steps === 0) return;
 
     this.#applyEdits('before');
-    const moves = this.#moves[--this.steps];
+    const { moves, previousPeak } = this.#history[--this.steps];
     // A later ant may have changed the same square, so undo in reverse order.
     for (let index = moves.length - 1; index >= 0; index--) {
       const ant = this.ants[index];
@@ -109,17 +128,22 @@ class LangtonsAnt {
       ant.x -= dx;
       ant.y -= dy;
       ant.heading = move.beforeHeading;
-      this.#setColour(`${ant.x},${ant.y}`, move.beforeColour);
+      const key = `${ant.x},${ant.y}`;
+      const visits = this.#visits.get(key) - 1;
+      if (visits === 0) this.#visits.delete(key);
+      else this.#visits.set(key, visits);
+      this.#setColour(key, move.beforeColour);
     }
+    this.#peakVisits = previousPeak;
   }
 
-  *#patternPoints() {
+  *#patternPoints(heatmap) {
     yield* this.ants;
-    yield* this.colouredCells();
+    yield* this.cellEntries(heatmap);
   }
 
-  bounds() {
-    return boundsOf(this.#patternPoints());
+  bounds(heatmap = false) {
+    return boundsOf(this.#patternPoints(heatmap));
   }
 }
 

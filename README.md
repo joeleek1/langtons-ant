@@ -1,0 +1,21 @@
+# Langton’s Ant
+
+[**Play Langton’s Ant in your browser**](https://joeleek1.github.io/langtons-ant/)
+
+Open the link and select **Play** to run the demo. Choose **Blank** to start from an empty grid, **Highway** to see the repeating trail, or **4 colours** to try a different rule set.
+
+## How it works
+
+An ant reads the colour of its square and follows that colour’s movement rule. It changes the square to the next colour in the list, then moves one square. In the classic demo, it turns left on white, turns right on blue, and cycles between those two colours.
+
+## Controls
+
+- **Playback** lets you adjust the speed or use **Back** and **Forward** to step through the simulation. The left and right arrow keys also work.
+- Under **Colour rules**, add up to six colours and choose a movement for each one. Try turning left, turning right, going straight or turning around.
+- **Paint cells** lets you choose a colour and draw on the grid. **Add ants** lets you place more ants. They move in the order you add them and share the same grid.
+- **Heatmap** sits below the grid. Each time an ant applies its rule on a square, that square gains one visit. Darker squares have more visits, and the legend shows the range. **Back** and **Forward** update the visit counts as you move through the run.
+- **Save PNG** downloads the full pattern, including parts outside the current view. Turn on **Heatmap** first to save the visit map.
+
+## Run locally
+
+Download the repository using **Code → Download ZIP** or clone it with Git. Keep the files together and open `index.html` in a modern web browser. The app runs directly from the file.

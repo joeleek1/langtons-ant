@@ -17,6 +17,11 @@ const paintColour = byId('paint-colour');
 const antButton = byId('add-ants');
 const antTools = byId('ant-tools');
 const saveButton = byId('save-pattern');
+const heatmapButton = byId('heatmap');
+const heatmapLegend = byId('heatmap-legend');
+const heatScale = byId('heat-scale');
+const heatRamp = byId('heat-ramp');
+const heatRange = byId('heat-range');
 const boardNotice = byId('board-notice');
 const zoomOut = byId('zoom-out');
 const zoomIn = byId('zoom-in');
@@ -43,6 +48,8 @@ const cellColours = [
   { name: 'Gold', fill: '#e5b73c' },
   { name: 'Pink', fill: '#e56596' },
 ];
+const heatColours = ['#ffe5bf', '#ffc991', '#ffa376', '#f4796e', '#da526e', '#a93669', '#64235c'];
+const heatGradient = `linear-gradient(to right, ${heatColours.join(', ')})`;
 const colourDefaults = [...defaultTurns, 1, 1, 0, 2];
 const presets = {
   blank: { steps: 0, turns: defaultTurns },
@@ -62,6 +69,7 @@ let presetBounds;
 let width = 0;
 let height = 0;
 let running = false;
+let showHeatmap = false;
 let editMode = null;
 let editCursor = { x: 0, y: 0 };
 let gesture;
@@ -180,6 +188,12 @@ function drawGridLines(context, { cell, originX, originY, width, height }) {
   context.stroke();
 }
 
+function cellFill(value, logPeak) {
+  if (!showHeatmap) return cellColours[value].fill;
+  const relativeHeat = logPeak > 0 ? Math.log(value) / logPeak : 0;
+  return heatColours[Math.floor(relativeHeat * (heatColours.length - 1))];
+}
+
 function drawBoard() {
   if (!width || !height) return;
 
@@ -189,14 +203,15 @@ function drawBoard() {
   const lastX = Math.ceil((width - originX) / cell);
   const firstY = Math.floor(-originY / cell);
   const lastY = Math.ceil((height - originY) / cell);
+  const logPeak = Math.log(simulation.peakVisits);
 
   context.fillStyle = cellColours[0].fill;
   context.fillRect(0, 0, width, height);
   for (let y = firstY; y < lastY; y++) {
     for (let x = firstX; x < lastX; x++) {
-      const colour = simulation.colourAt(x, y);
-      if (colour === 0) continue;
-      context.fillStyle = cellColours[colour].fill;
+      const value = showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
+      if (value === 0) continue;
+      context.fillStyle = cellFill(value, logPeak);
       context.fillRect(originX + x * cell, originY + y * cell, cell, cell);
     }
   }
@@ -215,7 +230,7 @@ function drawBoard() {
 }
 
 function savePattern() {
-  const { minX, maxX, minY, maxY } = simulation.bounds();
+  const { minX, maxX, minY, maxY } = simulation.bounds(showHeatmap);
   const columns = maxX - minX + 3;
   const rows = maxY - minY + 3;
   const maxImageSide = 4096;
@@ -226,7 +241,8 @@ function savePattern() {
   image.height = Math.min(maxImageSide, Math.ceil(rows * cell));
   const grid = { cell, originX: (1 - minX) * cell, originY: (1 - minY) * cell, width: image.width, height: image.height };
   const imageContext = image.getContext('2d');
-  const filename = `langtons-ant-step-${simulation.steps}.png`;
+  const filename = `langtons-ant-${showHeatmap ? 'heatmap-' : ''}step-${simulation.steps}.png`;
+  const logPeak = Math.log(simulation.peakVisits);
 
   boardNotice.hidden = true;
   if (!imageContext) {
@@ -237,8 +253,8 @@ function savePattern() {
   saveButton.disabled = true;
   imageContext.fillStyle = cellColours[0].fill;
   imageContext.fillRect(0, 0, image.width, image.height);
-  for (const { x, y, colour } of simulation.colouredCells()) {
-    imageContext.fillStyle = cellColours[colour].fill;
+  for (const { x, y, value } of simulation.cellEntries(showHeatmap)) {
+    imageContext.fillStyle = cellFill(value, logPeak);
     imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
   }
   drawGridLines(imageContext, grid);
@@ -275,12 +291,15 @@ function updateCounts() {
   colouredCount.textContent = formatNumber(simulation.colouredCount);
   countLabel.textContent = turns.length === 2 ? 'blue cells' : 'coloured cells';
   backButton.disabled = simulation.steps === 0;
+  if (showHeatmap) updateHeatmapLegend();
 }
 
 function announcePosition() {
   const heading = ['north', 'east', 'south', 'west'][simulation.ants[0].heading];
   const antStatus = simulation.ants.length === 1 ? `The ant faces ${heading}.` : `${antCount.textContent} ants.`;
-  announcement.textContent = `Step ${steps.textContent}. ${colouredCount.textContent} ${countLabel.textContent}. ${antStatus}`;
+  const peak = simulation.peakVisits;
+  const heatStatus = peak === 0 ? 'No visits yet.' : `The busiest square has ${formatNumber(peak)} ${peak === 1 ? 'visit' : 'visits'}.`;
+  announcement.textContent = `Step ${steps.textContent}. ${colouredCount.textContent} ${countLabel.textContent}. ${antStatus}${showHeatmap ? ` ${heatStatus}` : ''}`;
 }
 
 function updateZoomButtons() {
@@ -386,7 +405,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   simulation = new LangtonsAnt();
   for (let i = 0; i < starting.steps; i++) simulation.step(starting.turns);
   editCursor = { ...simulation.ants[0] };
-  presetBounds = simulation.bounds();
+  presetBounds = simulation.bounds(showHeatmap);
   fitGrid(presetBounds);
   for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
   renderPalette();
@@ -448,6 +467,41 @@ function renderPalette() {
   addColour.disabled = turns.length === cellColours.length;
 }
 
+function updateHeatmapLegend() {
+  const peak = simulation.peakVisits;
+  heatScale.hidden = peak === 0;
+  if (peak === 0) return;
+  const range = peak === 1 ? '1 visit' : `1–${formatNumber(peak)} visits`;
+  if (heatRange.textContent === range) return;
+  heatRamp.style.background = peak === 1 ? heatColours[0] : heatGradient;
+  heatRange.textContent = range;
+}
+
+function updateBoardLabel() {
+  if (editMode) {
+    const action = editMode === 'paint' ? 'paint' : 'add an ant';
+    board.setAttribute('aria-label', `Simulation grid. Use arrow keys to move and Enter or Space to ${action}.`);
+  } else {
+    board.setAttribute('aria-label', showHeatmap ? 'Heatmap of ant visits' : 'Simulation grid showing the ants and their trails');
+  }
+}
+
+function setHeatmap(next) {
+  if (showHeatmap === next) return;
+  showHeatmap = next;
+  heatmapButton.setAttribute('aria-pressed', String(showHeatmap));
+  legend.hidden = showHeatmap;
+  heatmapLegend.hidden = !showHeatmap;
+  saveButton.title = showHeatmap ? 'Save the full heatmap as a PNG image' : 'Save the full pattern as a PNG image';
+  if (showHeatmap) updateHeatmapLegend();
+  if (presetBounds) {
+    presetBounds = simulation.bounds(showHeatmap);
+    fitGrid(presetBounds);
+  }
+  updateBoardLabel();
+  drawBoard();
+}
+
 function setEditMode(next) {
   if (editMode === next) return;
   editMode = next;
@@ -463,9 +517,7 @@ function setEditMode(next) {
   board.classList.toggle('is-editing', editing);
   board.setAttribute('role', editing ? 'application' : 'img');
   const editAction = painting ? 'paint' : 'add an ant';
-  board.setAttribute('aria-label', editing
-    ? `Simulation grid. Use arrow keys to move and Enter or Space to ${editAction}.`
-    : 'Simulation grid showing the ants and their trails');
+  updateBoardLabel();
   board.title = editing ? `Click to ${editAction}` : 'Drag to pan the grid';
   board.tabIndex = editing ? 0 : -1;
   paintTools.hidden = !painting;
@@ -626,8 +678,16 @@ addColour.addEventListener('click', () => {
 });
 
 for (const button of presetButtons) button.addEventListener('click', () => loadPreset(button.dataset.preset, { usePresetTurns: true }));
-paintButton.addEventListener('click', () => setEditMode(editMode === 'paint' ? null : 'paint'));
+paintButton.addEventListener('click', () => {
+  setHeatmap(false);
+  setEditMode(editMode === 'paint' ? null : 'paint');
+});
 antButton.addEventListener('click', () => setEditMode(editMode === 'place' ? null : 'place'));
+heatmapButton.addEventListener('click', () => {
+  if (editMode === 'paint') setEditMode(null);
+  setHeatmap(!showHeatmap);
+  if (showHeatmap) announcePosition();
+});
 saveButton.addEventListener('click', savePattern);
 zoomOut.addEventListener('click', () => changeZoom(-1));
 zoomIn.addEventListener('click', () => changeZoom(1));

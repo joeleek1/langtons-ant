@@ -207,10 +207,17 @@ canvas.is-editing { cursor: crosshair; touch-action: none; }
 .placement-tools { display: block; margin-top: 0; }
 .board-notice { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .board-footer { min-height: 55px; flex-wrap: wrap; padding-block: 7px; color: var(--muted); font-size: 13px; }
+.board-display { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; }
+.heatmap-toggle { min-height: 32px; padding-inline: 8px; font-size: 12px; }
+.heatmap-toggle .icon { width: 15px; height: 15px; }
+.heatmap-toggle[aria-pressed="true"] { border-color: #e7b3cd; background: #fbecf3; color: #7f275c; }
 .legend, .stats { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch, .rule-swatch { background: var(--cell-colour); border: 1px solid #1b252733; }
 .swatch { width: 11px; height: 11px; border-radius: 2px; }
+.unvisited-swatch { --cell-colour: #fdfefa; }
+.heat-ramp { width: 58px; height: 9px; border: 1px solid #1b252733; border-radius: 3px; }
+.heatmap-legend { font-variant-numeric: tabular-nums; }
 .ant-dot { width: 10px; height: 10px; background: var(--ant); border-radius: 50%; }
 .stats { justify-content: flex-end; gap: 13px; margin-left: auto; font-variant-numeric: tabular-nums; }
 .stats > span { white-space: nowrap; }
