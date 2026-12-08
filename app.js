@@ -99,10 +99,10 @@ const presets = {
     },
   },
 };
-const zoomLevels = [4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
+const zoomLevels = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
 const defaultZoom = zoomLevels.indexOf(23);
 const formatNumber = new Intl.NumberFormat('en-GB').format;
-const view = { x: 0, y: 0, zoom: defaultZoom };
+const view = { x: 0, y: 0, zoom: defaultZoom, following: true };
 
 let simulation;
 let preset = 'demo';
@@ -177,7 +177,7 @@ function drawAnt(context, x, y, cell, heading) {
   context.restore();
 }
 
-function drawAnts(context, { cell, originX, originY, width, height }) {
+function drawAnts(context, { cell, originX, originY, width, height }, minimumSize = 1) {
   const occupied = new Map();
   for (const ant of simulation.ants) {
     const x = originX + ant.x * cell;
@@ -191,10 +191,10 @@ function drawAnts(context, { cell, originX, originY, width, height }) {
   }
 
   for (const { x, y, heading, count } of occupied.values()) {
-    if (cell >= 2) drawAnt(context, x, y, cell, heading);
+    if (cell >= Math.max(2, minimumSize)) drawAnt(context, x, y, cell, heading);
     else {
       context.fillStyle = colours.ant;
-      context.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+      context.fillRect(Math.floor(x + (cell - minimumSize) / 2), Math.floor(y + (cell - minimumSize) / 2), minimumSize, minimumSize);
     }
 
     if (count < 2 || cell < 16) continue;
@@ -248,6 +248,10 @@ function cellFill(value, logPeak, recent) {
   return heatColours[Math.floor(relativeHeat * (heatColours.length - 1))];
 }
 
+function viewEntries(recent) {
+  return recent ? gridEntries(recent) : simulation.cellEntries(showHeatmap);
+}
+
 function updateSquareInspector(grid = geometry()) {
   const point = showHeatmap && (hoveredPointer ? cellAt(hoveredPointer) : inspectedCell);
   const { cell, originX, originY, width, height } = grid;
@@ -291,28 +295,43 @@ function drawBoard() {
   const lastY = Math.ceil((height - originY) / cell);
   const logPeak = Math.log(simulation.peakVisits);
   recentHeatmap = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
+  const visibleArea = (lastX - firstX) * (lastY - firstY);
+  const markedSquares = recentHeatmap?.size ?? (showHeatmap ? simulation.visitedCount : simulation.colouredCount);
+  const pixelSize = Math.max(1, cell);
+  const paintSquare = (x, y, value) => {
+    const left = originX + x * cell;
+    const top = originY + y * cell;
+    context.fillStyle = cellFill(value, logPeak, recentHeatmap !== null);
+    context.fillRect(cell < 1 ? Math.floor(left) : left, cell < 1 ? Math.floor(top) : top, pixelSize, pixelSize);
+  };
 
   context.fillStyle = cellColours[0].fill;
   context.fillRect(0, 0, width, height);
-  for (let y = firstY; y < lastY; y++) {
-    for (let x = firstX; x < lastX; x++) {
-      const value = recentHeatmap ? recentHeatmap.get(`${x},${y}`)?.weight ?? 0
-        : showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
-      if (value === 0) continue;
-      context.fillStyle = cellFill(value, logPeak, recentHeatmap !== null);
-      context.fillRect(originX + x * cell, originY + y * cell, cell, cell);
+  if (markedSquares < visibleArea) {
+    for (const { x, y, value } of viewEntries(recentHeatmap)) {
+      if (x < firstX || x >= lastX || y < firstY || y >= lastY) continue;
+      paintSquare(x, y, recentHeatmap ? value.weight : value);
+    }
+  } else {
+    for (let y = firstY; y < lastY; y++) {
+      for (let x = firstX; x < lastX; x++) {
+        const value = recentHeatmap ? recentHeatmap.get(`${x},${y}`)?.weight ?? 0
+          : showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
+        if (value !== 0) paintSquare(x, y, value);
+      }
     }
   }
 
   drawGridLines(context, grid);
-  drawAnts(context, grid);
+  drawAnts(context, grid, 3);
 
   if (editMode && document.activeElement === board) {
     context.save();
     context.strokeStyle = colours.ant;
     context.lineWidth = 2;
     context.setLineDash([3, 2]);
-    context.strokeRect(originX + editCursor.x * cell + 1, originY + editCursor.y * cell + 1, cell - 2, cell - 2);
+    const inset = Math.min(1, cell / 4);
+    context.strokeRect(originX + editCursor.x * cell + inset, originY + editCursor.y * cell + inset, cell - 2 * inset, cell - 2 * inset);
     context.restore();
   }
   updateSquareInspector(grid);
@@ -320,8 +339,7 @@ function drawBoard() {
 
 function savePattern() {
   const recent = recentHeatmap;
-  const entries = () => recent ? gridEntries(recent) : simulation.cellEntries(showHeatmap);
-  const { minX, maxX, minY, maxY } = simulation.bounds(entries());
+  const { minX, maxX, minY, maxY } = simulation.bounds(viewEntries(recent));
   const columns = maxX - minX + 3;
   const rows = maxY - minY + 3;
   const maxImageSide = 4096;
@@ -344,7 +362,7 @@ function savePattern() {
   saveButton.disabled = true;
   imageContext.fillStyle = cellColours[0].fill;
   imageContext.fillRect(0, 0, image.width, image.height);
-  for (const { x, y, value } of entries()) {
+  for (const { x, y, value } of viewEntries(recent)) {
     imageContext.fillStyle = cellFill(recent ? value.weight : value, logPeak, recent !== null);
     imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
   }
@@ -417,7 +435,7 @@ function resizeBoard() {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
   if (presetBounds) fitGrid(presetBounds);
-  else if (running) keepInView(simulation.ants[0]);
+  else if (running) followAnt();
   drawBoard();
 }
 
@@ -427,6 +445,10 @@ function keepInView(point) {
   const yLimit = Math.max(1, Math.floor(height / (2 * cell)) - 3);
   view.x = Math.max(point.x - xLimit, Math.min(view.x, point.x + xLimit));
   view.y = Math.max(point.y - yLimit, Math.min(view.y, point.y + yLimit));
+}
+
+function followAnt() {
+  if (view.following && gesture?.type !== 'pan') keepInView(simulation.ants[0]);
 }
 
 function updatePlayback() {
@@ -470,7 +492,7 @@ function advance(count) {
 
 function refreshPosition() {
   presetBounds = null;
-  keepInView(simulation.ants[0]);
+  followAnt();
   drawBoard();
   updateCounts();
 }
@@ -530,6 +552,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   for (const [x, y] of addedAnts) simulation.addAnt(x, y);
   inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
+  view.following = true;
   presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
   fitGrid(presetBounds);
   for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
@@ -762,7 +785,7 @@ board.addEventListener('pointermove', (event) => {
     gesture.moved = true;
     hoveredPointer = null;
     inspectedCell = null;
-    setRunning(false);
+    view.following = false;
     presetBounds = null;
     board.classList.add('is-panning');
     view.x = gesture.x - dx / zoomLevels[view.zoom];
@@ -803,6 +826,7 @@ board.addEventListener('keydown', (event) => {
     hoveredPointer = null;
     inspectedCell = { x: point.x + dx, y: point.y + dy };
     presetBounds = null;
+    view.following = false;
     keepInView(inspectedCell);
     event.preventDefault();
     drawBoard();
@@ -890,8 +914,10 @@ zoomOut.addEventListener('click', () => changeZoom(-1));
 zoomIn.addEventListener('click', () => changeZoom(1));
 byId('centre').addEventListener('click', () => {
   presetBounds = null;
+  view.following = true;
   fitGrid(boundsOf(simulation.ants), view.zoom);
   drawBoard();
+  announcement.textContent = 'Centred on the ants. Following their movement.';
 });
 
 byId('show-help').addEventListener('click', () => {

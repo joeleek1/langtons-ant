@@ -15,6 +15,7 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 ## Controls
 
 - **Playback** lets you adjust the speed or use **Back** and **Forward** to step through the simulation. The left and right arrow keys also work.
+- **Zoom out** shows more of the grid. Drag the grid to move the view while playback continues. The view stays where you leave it. **Centre on the ants** brings them back into view and resumes following.
 - Under **Colour rules**, add up to six colours and choose a movement for each one. Try turning left, turning right, going straight or turning around.
 - **Paint cells** lets you choose a colour and draw on the grid. **Add ants** lets you place more ants. They move in the order you add them and share the same grid.
 - **Heatmap** sits below the grid. Each time an ant applies its rule on a square, that square gains one visit. **All visits** uses the busiest square’s count as its upper value, so the scale grows as counts rise.

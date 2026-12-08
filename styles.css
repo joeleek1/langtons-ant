@@ -183,7 +183,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
   height: clamp(358px, 34vw, 472px);
   border-radius: inherit;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: pinch-zoom;
 }
 
 #board.is-panning { cursor: grabbing; }

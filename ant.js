@@ -14,6 +14,10 @@ class LangtonsAnt {
     return this.#cells.size;
   }
 
+  get visitedCount() {
+    return this.#visits.size;
+  }
+
   get peakVisits() {
     return this.#peakVisits;
   }
