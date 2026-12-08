@@ -18,7 +18,12 @@ const antButton = byId('add-ants');
 const antTools = byId('ant-tools');
 const saveButton = byId('save-pattern');
 const heatmapButton = byId('heatmap');
+const heatmapSettings = byId('heatmap-settings');
+const heatmapMode = byId('heatmap-mode');
+const recentWindow = byId('recent-window');
+const recentVisits = byId('recent-visits');
 const heatmapLegend = byId('heatmap-legend');
+const heatEmpty = byId('heat-empty');
 const heatScale = byId('heat-scale');
 const heatRamp = byId('heat-ramp');
 const heatRange = byId('heat-range');
@@ -50,6 +55,10 @@ const cellColours = [
 ];
 const heatColours = ['#ffe5bf', '#ffc991', '#ffa376', '#f4796e', '#da526e', '#a93669', '#64235c'];
 const heatGradient = `linear-gradient(to right, ${heatColours.join(', ')})`;
+const recentColour = heatColours.at(-1);
+const recentGradient = `linear-gradient(to right, ${recentColour}0d, ${recentColour})`;
+const minRecentVisits = Number(recentVisits.min);
+const maxRecentVisits = Number(recentVisits.max);
 const colourDefaults = [...defaultTurns, 1, 1, 0, 2];
 const presets = {
   blank: { steps: 0, turns: defaultTurns },
@@ -70,6 +79,7 @@ let width = 0;
 let height = 0;
 let running = false;
 let showHeatmap = false;
+let recentLimit = Number(recentVisits.value);
 let editMode = null;
 let editCursor = { x: 0, y: 0 };
 let gesture;
@@ -188,8 +198,16 @@ function drawGridLines(context, { cell, originX, originY, width, height }) {
   context.stroke();
 }
 
-function cellFill(value, logPeak) {
+function usingRecentVisits() {
+  return showHeatmap && heatmapMode.value === 'recent';
+}
+
+function cellFill(value, logPeak, recent) {
   if (!showHeatmap) return cellColours[value].fill;
+  if (recent) {
+    const opacity = Math.round(255 * (1 - Math.exp(-1.65 * value)));
+    return `${recentColour}${opacity.toString(16).padStart(2, '0')}`;
+  }
   const relativeHeat = logPeak > 0 ? Math.log(value) / logPeak : 0;
   return heatColours[Math.floor(relativeHeat * (heatColours.length - 1))];
 }
@@ -204,14 +222,16 @@ function drawBoard() {
   const firstY = Math.floor(-originY / cell);
   const lastY = Math.ceil((height - originY) / cell);
   const logPeak = Math.log(simulation.peakVisits);
+  const recent = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
 
   context.fillStyle = cellColours[0].fill;
   context.fillRect(0, 0, width, height);
   for (let y = firstY; y < lastY; y++) {
     for (let x = firstX; x < lastX; x++) {
-      const value = showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
+      const value = recent ? recent.get(`${x},${y}`) ?? 0
+        : showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
       if (value === 0) continue;
-      context.fillStyle = cellFill(value, logPeak);
+      context.fillStyle = cellFill(value, logPeak, recent !== null);
       context.fillRect(originX + x * cell, originY + y * cell, cell, cell);
     }
   }
@@ -230,7 +250,9 @@ function drawBoard() {
 }
 
 function savePattern() {
-  const { minX, maxX, minY, maxY } = simulation.bounds(showHeatmap);
+  const recent = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
+  const entries = () => recent ? gridEntries(recent) : simulation.cellEntries(showHeatmap);
+  const { minX, maxX, minY, maxY } = simulation.bounds(entries());
   const columns = maxX - minX + 3;
   const rows = maxY - minY + 3;
   const maxImageSide = 4096;
@@ -241,7 +263,7 @@ function savePattern() {
   image.height = Math.min(maxImageSide, Math.ceil(rows * cell));
   const grid = { cell, originX: (1 - minX) * cell, originY: (1 - minY) * cell, width: image.width, height: image.height };
   const imageContext = image.getContext('2d');
-  const filename = `langtons-ant-${showHeatmap ? 'heatmap-' : ''}step-${simulation.steps}.png`;
+  const filename = `langtons-ant-${recent ? 'recent-heatmap-' : showHeatmap ? 'heatmap-' : ''}step-${simulation.steps}.png`;
   const logPeak = Math.log(simulation.peakVisits);
 
   boardNotice.hidden = true;
@@ -253,8 +275,8 @@ function savePattern() {
   saveButton.disabled = true;
   imageContext.fillStyle = cellColours[0].fill;
   imageContext.fillRect(0, 0, image.width, image.height);
-  for (const { x, y, value } of simulation.cellEntries(showHeatmap)) {
-    imageContext.fillStyle = cellFill(value, logPeak);
+  for (const { x, y, value } of entries()) {
+    imageContext.fillStyle = cellFill(value, logPeak, recent !== null);
     imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
   }
   drawGridLines(imageContext, grid);
@@ -298,7 +320,8 @@ function announcePosition() {
   const heading = ['north', 'east', 'south', 'west'][simulation.ants[0].heading];
   const antStatus = simulation.ants.length === 1 ? `The ant faces ${heading}.` : `${antCount.textContent} ants.`;
   const peak = simulation.peakVisits;
-  const heatStatus = peak === 0 ? 'No visits yet.' : `The busiest square has ${formatNumber(peak)} ${peak === 1 ? 'visit' : 'visits'}.`;
+  const heatStatus = usingRecentVisits() ? `Showing up to ${formatNumber(recentLimit)} recent visits.`
+    : peak === 0 ? 'No visits yet.' : `The busiest square has ${formatNumber(peak)} ${peak === 1 ? 'visit' : 'visits'}.`;
   announcement.textContent = `Step ${steps.textContent}. ${colouredCount.textContent} ${countLabel.textContent}. ${antStatus}${showHeatmap ? ` ${heatStatus}` : ''}`;
 }
 
@@ -405,7 +428,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   simulation = new LangtonsAnt();
   for (let i = 0; i < starting.steps; i++) simulation.step(starting.turns);
   editCursor = { ...simulation.ants[0] };
-  presetBounds = simulation.bounds(showHeatmap);
+  presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
   fitGrid(presetBounds);
   for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.preset === name));
   renderPalette();
@@ -471,10 +494,26 @@ function updateHeatmapLegend() {
   const peak = simulation.peakVisits;
   heatScale.hidden = peak === 0;
   if (peak === 0) return;
-  const range = peak === 1 ? '1 visit' : `1–${formatNumber(peak)} visits`;
+  const recent = usingRecentVisits();
+  const range = recent ? 'Fading activity' : peak === 1 ? '1 visit' : `1–${formatNumber(peak)} visits`;
   if (heatRange.textContent === range) return;
-  heatRamp.style.background = peak === 1 ? heatColours[0] : heatGradient;
+  heatRamp.style.background = recent ? recentGradient : peak === 1 ? heatColours[0] : heatGradient;
   heatRange.textContent = range;
+}
+
+function updateHeatmapSettings() {
+  const recent = usingRecentVisits();
+  recentWindow.hidden = !recent;
+  heatEmpty.textContent = recent ? 'No recent visit' : 'Unvisited';
+  updateHeatmapLegend();
+  updateBoardLabel();
+  drawBoard();
+}
+
+function updateRecentLimit(limit) {
+  if (limit === recentLimit) return;
+  recentLimit = limit;
+  drawBoard();
 }
 
 function updateBoardLabel() {
@@ -482,7 +521,8 @@ function updateBoardLabel() {
     const action = editMode === 'paint' ? 'paint' : 'add an ant';
     board.setAttribute('aria-label', `Simulation grid. Use arrow keys to move and Enter or Space to ${action}.`);
   } else {
-    board.setAttribute('aria-label', showHeatmap ? 'Heatmap of ant visits' : 'Simulation grid showing the ants and their trails');
+    const heatLabel = usingRecentVisits() ? 'Fading heatmap of recent ant visits' : 'Heatmap of ant visits';
+    board.setAttribute('aria-label', showHeatmap ? heatLabel : 'Simulation grid showing the ants and their trails');
   }
 }
 
@@ -491,15 +531,14 @@ function setHeatmap(next) {
   showHeatmap = next;
   heatmapButton.setAttribute('aria-pressed', String(showHeatmap));
   legend.hidden = showHeatmap;
+  heatmapSettings.hidden = !showHeatmap;
   heatmapLegend.hidden = !showHeatmap;
   saveButton.title = showHeatmap ? 'Save the full heatmap as a PNG image' : 'Save the full pattern as a PNG image';
-  if (showHeatmap) updateHeatmapLegend();
   if (presetBounds) {
-    presetBounds = simulation.bounds(showHeatmap);
+    presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
     fitGrid(presetBounds);
   }
-  updateBoardLabel();
-  drawBoard();
+  updateHeatmapSettings();
 }
 
 function setEditMode(next) {
@@ -687,6 +726,16 @@ heatmapButton.addEventListener('click', () => {
   if (editMode === 'paint') setEditMode(null);
   setHeatmap(!showHeatmap);
   if (showHeatmap) announcePosition();
+});
+heatmapMode.addEventListener('change', updateHeatmapSettings);
+recentVisits.addEventListener('input', () => {
+  const limit = recentVisits.valueAsNumber;
+  if (Number.isInteger(limit) && limit >= minRecentVisits && limit <= maxRecentVisits) updateRecentLimit(limit);
+});
+recentVisits.addEventListener('change', () => {
+  const limit = Number.isFinite(recentVisits.valueAsNumber) ? Math.round(recentVisits.valueAsNumber) : recentLimit;
+  updateRecentLimit(Math.max(minRecentVisits, Math.min(maxRecentVisits, limit)));
+  recentVisits.value = recentLimit;
 });
 saveButton.addEventListener('click', savePattern);
 zoomOut.addEventListener('click', () => changeZoom(-1));

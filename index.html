@@ -93,9 +93,19 @@
             <button class="button heatmap-toggle" id="heatmap" type="button" aria-pressed="false" title="Show how often ants visit each square">
               <svg class="icon" aria-hidden="true"><use href="#icon-heatmap"/></svg> Heatmap
             </button>
+            <div class="heatmap-settings" id="heatmap-settings" hidden>
+              <div class="select-wrap">
+                <select id="heatmap-mode" aria-label="Heatmap history">
+                  <option value="all">All visits</option>
+                  <option value="recent">Recent visits</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+              </div>
+              <label class="recent-window" id="recent-window" hidden>Last <input id="recent-visits" type="number" min="1" max="10000" step="1" value="19" aria-label="Number of recent visits"> visits</label>
+            </div>
             <div class="legend" id="legend" aria-label="Grid legend"></div>
             <div class="legend heatmap-legend" id="heatmap-legend" aria-label="Heatmap legend" hidden>
-              <span><i class="swatch unvisited-swatch" aria-hidden="true"></i> Unvisited</span>
+              <span><i class="swatch unvisited-swatch" aria-hidden="true"></i><span id="heat-empty">Unvisited</span></span>
               <span id="heat-scale" hidden><i class="heat-ramp" id="heat-ramp" aria-hidden="true"></i><span id="heat-range"></span></span>
             </div>
           </div>
@@ -186,7 +196,7 @@
       <li><strong>Move.</strong> Take one step in that direction.</li>
     </ol>
     <p>Use <strong>Add ants</strong> to place ants on the grid. New ants face up. They all share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
-    <p>Toggle <strong>Heatmap</strong> to see how often ants act on each square. A square gains one visit each time an ant applies its rule there. Darker squares have more visits. <strong>Save PNG</strong> downloads the heatmap while it is on.</p>
+    <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run and scales to the busiest square. In <strong>Recent visits</strong>, choose how many ant moves to show. Older visits fade as the ants move. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
     <p>Choose <strong>4 colours</strong> for a ready-made example. Choose <strong>Blank</strong> to try your current rules on an empty grid. <strong>Demo</strong> and <strong>Highway</strong> load the original two-colour rules.</p>
     <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. To paint or add ants with a keyboard, tab to the grid, move with the arrow keys, then press Enter or Space.</p>

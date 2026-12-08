@@ -211,6 +211,20 @@ canvas.is-editing { cursor: crosshair; touch-action: none; }
 .heatmap-toggle { min-height: 32px; padding-inline: 8px; font-size: 12px; }
 .heatmap-toggle .icon { width: 15px; height: 15px; }
 .heatmap-toggle[aria-pressed="true"] { border-color: #e7b3cd; background: #fbecf3; color: #7f275c; }
+.heatmap-settings, .recent-window { display: inline-flex; align-items: center; gap: 7px; }
+.heatmap-settings .select-wrap select { width: 112px; }
+.recent-window { font-size: 12px; }
+.recent-window input {
+  width: 68px;
+  min-height: 30px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .legend, .stats { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch, .rule-swatch { background: var(--cell-colour); border: 1px solid #1b252733; }
@@ -424,6 +438,9 @@ dialog strong { color: var(--ink); }
   .board-tools { gap: 5px; }
   .zoom-tools .button { width: 29px; }
   .board-footer { padding-inline: 2px; min-height: 49px; font-size: 11px; }
+  .board-display { column-gap: 8px; }
+  .heatmap-settings .select-wrap select { width: 103px; }
+  .recent-window input { width: 64px; }
   .legend, .stats { gap: 8px; }
   .stats > span + span { padding-left: 8px; }
   .legend span { gap: 4px; }

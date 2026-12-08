@@ -26,15 +26,23 @@ class LangtonsAnt {
     return this.#visits.get(`${x},${y}`) ?? 0;
   }
 
-  *#cellEntries(cells) {
-    for (const [key, value] of cells) {
-      const [x, y] = key.split(',').map(Number);
-      yield { x, y, value };
-    }
+  cellEntries(heatmap = false) {
+    return gridEntries(heatmap ? this.#visits : this.#cells);
   }
 
-  cellEntries(heatmap = false) {
-    return this.#cellEntries(heatmap ? this.#visits : this.#cells);
+  recentVisits(limit) {
+    const cells = new Map();
+    let age = 0;
+    for (let step = this.steps - 1; step >= 0 && age < limit; step--) {
+      const { moves } = this.#history[step];
+      for (let index = moves.length - 1; index >= 0 && age < limit; index--) {
+        const { key } = moves[index];
+        const weight = (limit - age) / limit;
+        cells.set(key, (cells.get(key) ?? 0) + weight);
+        age++;
+      }
+    }
+    return cells;
   }
 
   #setColour(key, colour) {
@@ -86,8 +94,10 @@ class LangtonsAnt {
   }
 
   #planMove(ant, turns) {
-    const colour = this.colourAt(ant.x, ant.y);
+    const key = `${ant.x},${ant.y}`;
+    const colour = this.#cells.get(key) ?? 0;
     return {
+      key,
       beforeColour: colour,
       afterColour: (colour + 1) % turns.length,
       beforeHeading: ant.heading,
@@ -100,7 +110,7 @@ class LangtonsAnt {
     const previousPeak = this.#peakVisits;
     for (const [index, ant] of this.ants.entries()) {
       const move = moves[index] ??= this.#planMove(ant, turns);
-      const key = `${ant.x},${ant.y}`;
+      const { key } = move;
       const visits = (this.#visits.get(key) ?? 0) + 1;
       this.#visits.set(key, visits);
       this.#peakVisits = Math.max(this.#peakVisits, visits);
@@ -128,7 +138,7 @@ class LangtonsAnt {
       ant.x -= dx;
       ant.y -= dy;
       ant.heading = move.beforeHeading;
-      const key = `${ant.x},${ant.y}`;
+      const { key } = move;
       const visits = this.#visits.get(key) - 1;
       if (visits === 0) this.#visits.delete(key);
       else this.#visits.set(key, visits);
@@ -137,13 +147,20 @@ class LangtonsAnt {
     this.#peakVisits = previousPeak;
   }
 
-  *#patternPoints(heatmap) {
+  *#patternPoints(entries) {
     yield* this.ants;
-    yield* this.cellEntries(heatmap);
+    yield* entries;
   }
 
-  bounds(heatmap = false) {
-    return boundsOf(this.#patternPoints(heatmap));
+  bounds(entries = this.cellEntries()) {
+    return boundsOf(this.#patternPoints(entries));
+  }
+}
+
+function* gridEntries(cells) {
+  for (const [key, value] of cells) {
+    const [x, y] = key.split(',').map(Number);
+    yield { x, y, value };
   }
 }
 
