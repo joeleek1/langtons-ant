@@ -1,6 +1,8 @@
-# Langton’s Ant
+# Langton’s Ant Simulator
 
 [**Play Langton’s Ant in your browser**](https://joeleek1.github.io/langtons-ant/)
+
+Explore **cellular automata** and **emergent patterns** in an interactive recreational maths lab. Set up one ant or several, change their rules, and step through a simulation to see how simple local moves create diagonal highways.
 
 Open the link and select **Play** to run the demo. Choose **Blank** to start from an empty grid, **Highway** to see the repeating trail, or **4 colours** to try a different rule set.
 
@@ -21,6 +23,8 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 - **Save PNG** downloads the full pattern, including parts outside the current view. Turn on **Heatmap** first to save the selected visit map.
 
 ## Experiment
+
+Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.
 
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 

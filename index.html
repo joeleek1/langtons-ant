@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f4">
-  <meta name="description" content="An interactive Langton’s ant simulation. Change the rules, add ants, and save the patterns they make.">
-  <title>Langton’s Ant · Maths Lab</title>
+  <meta name="description" content="Explore cellular automata and emergent patterns in this interactive Langton’s Ant simulator. Add ants, inspect heatmaps, and watch diagonal highways form.">
+  <title>Langton’s Ant Simulator · Cellular Automata Maths Lab</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="ant.js"></script>
   <script defer src="app.js"></script>
@@ -152,9 +152,13 @@
             <button class="preset" type="button" data-preset="highway" aria-pressed="false" title="Start at step 11,000 under the original rules">Highway</button>
             <button class="preset" type="button" data-preset="four-colours" aria-pressed="false" title="Explore four colours with left, left, right, right turns">4 colours</button>
           </div>
-          <button class="preset reversal-preset" type="button" data-preset="ladder-reversal" aria-pressed="false" title="Start with both ants in position. Press Play to watch the ladder reverse.">
+          <button class="preset ladder-preset" type="button" data-preset="ladder-reversal" aria-pressed="false" title="Start with both ants in position. Press Play to watch the ladder reverse.">
             <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
             <span>Ladder reversal</span><span class="preset-detail">2 ants</span>
+          </button>
+          <button class="preset ladder-preset" type="button" data-preset="six-ant-start" aria-pressed="false" title="Start with six ants on a blank grid. The ladder cycle begins at step 68.">
+            <svg class="ant-icon" aria-hidden="true"><use href="#icon-ant"/></svg>
+            <span>Six-ant start</span><span class="preset-detail">Ladder at step 68</span>
           </button>
           <div class="seed-presets" role="group" aria-label="Blue and white starting grids">
             <button class="preset seed-preset" type="button" data-preset="chessboard" aria-pressed="false" title="Alternating blue and white squares"><canvas class="preset-preview" aria-hidden="true"></canvas>Chessboard</button>
@@ -216,7 +220,8 @@
     <p>Use <strong>Add ants</strong> to place ants on the grid. New ants face up. They all share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
     <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run. <strong>Recent visits</strong> fades older visits as the ants move. Hover or tap a square for its exact count and coordinates. To inspect with a keyboard, tab to the grid and use the arrow keys. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
-    <p><strong>Ladder starter</strong> seeds 11 squares so a single ant begins a highway from its first move. <strong>Ladder reversal</strong> lets you watch a second ant catch the builder. Try <strong>Chessboard</strong>, <strong>Stripes</strong>, <strong>Dots</strong> or <strong>Frames</strong> to see how your current rules behave on a prepared blue-and-white grid.</p>
+    <p><strong>Six-ant start</strong> places six ants on an empty grid so a highway cycle begins at step 68. <strong>Ladder starter</strong> seeds 11 squares so a single ant begins a highway from its first move. <strong>Ladder reversal</strong> lets you watch a second ant catch the builder.</p>
+    <p>Try <strong>Chessboard</strong>, <strong>Stripes</strong>, <strong>Dots</strong> or <strong>Frames</strong> to see how your current rules behave on a prepared blue-and-white grid.</p>
     <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. To paint or add ants with a keyboard, tab to the grid, move with the arrow keys, then press Enter or Space.</p>
     <p><strong>Reset</strong> reloads the selected starting pattern.</p>
     <a class="paper-link" href="https://doi.org/10.1016/0167-2789(86)90237-X" target="_blank" rel="noopener">Read Langton’s original paper <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></a>

@@ -43,3 +43,5 @@ We measured the first step of the repeating 104-move trajectory and required at 
 | Blank | 1 | | 9,977 |
 
 The two-ant sweep covered 3,721 second-ant placements on each of Blank, Chessboard, Stripes, Dots and Frames, with coordinates from −30 to 30 on both axes. For larger groups we searched compact arrangements near the origin. The placement results are the best in those searches. For more examples, see [Starting positions that grow early highways](highway-starts.md).
+
+To replay the fastest blank-grid run from the table, open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**.

@@ -400,10 +400,10 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
 .preset:hover { background: #e9ede8; }
 .preset[aria-pressed="true"] { border-color: #dce4fc; background: white; color: var(--blue-dark); box-shadow: 0 1px 2px #14224d12; }
 
-.reversal-preset, .seed-preset { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-color: var(--line); text-align: left; }
-.reversal-preset { width: 100%; margin-top: 8px; background: #f5f7ff; border-color: #dce4fc; color: var(--blue-dark); }
-.reversal-preset:hover, .reversal-preset[aria-pressed="true"], .seed-preset[aria-pressed="true"] { background: var(--blue-soft); border-color: #aebff8; }
-.reversal-preset .icon { width: 15px; height: 15px; }
+.ladder-preset, .seed-preset { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-color: var(--line); text-align: left; }
+.ladder-preset { width: 100%; margin-top: 8px; background: #f5f7ff; border-color: #dce4fc; color: var(--blue-dark); }
+.ladder-preset:hover, .ladder-preset[aria-pressed="true"], .seed-preset[aria-pressed="true"] { background: var(--blue-soft); border-color: #aebff8; }
+.ladder-preset .icon, .ladder-preset .ant-icon { flex: none; width: 15px; height: 15px; }
 .preset-detail { margin-left: auto; color: var(--muted); font-size: 11px; }
 .seed-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .seed-preset { background: white; }

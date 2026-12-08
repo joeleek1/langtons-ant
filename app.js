@@ -80,7 +80,11 @@ const presets = {
   demo: { steps: 640, turns: defaultTurns },
   highway: classicHighway,
   'four-colours': { steps: 12_000, turns: [-1, -1, 1, 1] },
-  'ladder-reversal': { ...classicHighway, secondAnt: [17, 0] },
+  'ladder-reversal': { ...classicHighway, addedAnts: [[17, 0]] },
+  'six-ant-start': {
+    turns: defaultTurns,
+    addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]],
+  },
   'ladder-starter': {
     turns: defaultTurns,
     seed: (column, row) => ladderStarterCells.has(`${column - seedCentre},${row - seedCentre}`),
@@ -511,8 +515,8 @@ function drawPresetPreviews() {
 
 function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   setRunning(false);
-  const { steps: startingStep = 0, turns: presetTurns, seed, secondAnt } = presets[name];
-  if (usePresetTurns && (seed || secondAnt)) {
+  const { steps: startingStep = 0, turns: presetTurns, seed, addedAnts = [] } = presets[name];
+  if (usePresetTurns && (seed || addedAnts.length)) {
     setEditMode(null);
     setHeatmap(false);
   }
@@ -523,7 +527,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
     for (const [column, row] of seedSquares(seed)) simulation.paint(column - seedCentre, row - seedCentre, 1);
   }
   for (let i = 0; i < startingStep; i++) simulation.step(presetTurns);
-  if (secondAnt) simulation.addAnt(...secondAnt);
+  for (const [x, y] of addedAnts) simulation.addAnt(x, y);
   inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
   presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
