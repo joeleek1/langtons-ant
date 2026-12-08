@@ -86,6 +86,11 @@
         <p class="board-notice" id="board-notice" role="status" hidden></p>
         <div class="grid-frame">
           <canvas id="board" role="img" aria-label="Simulation grid showing the ants and their trails" title="Drag to pan the grid">Your browser needs canvas support to show the simulation.</canvas>
+          <div class="square-highlight" id="square-highlight" aria-hidden="true" hidden></div>
+          <div class="square-inspector" id="square-inspector" hidden>
+            <strong id="square-count"></strong>
+            <span id="square-coordinate"></span>
+          </div>
         </div>
 
         <div class="board-footer">
@@ -196,7 +201,7 @@
       <li><strong>Move.</strong> Take one step in that direction.</li>
     </ol>
     <p>Use <strong>Add ants</strong> to place ants on the grid. New ants face up. They all share the same rules and move in the order you added them. Use <strong>Save PNG</strong> to download the whole pattern, including any parts outside the current view.</p>
-    <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run and scales to the busiest square. In <strong>Recent visits</strong>, choose how many ant moves to show. Older visits fade as the ants move. <strong>Save PNG</strong> saves the current heatmap view.</p>
+    <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run. <strong>Recent visits</strong> fades older visits as the ants move. Hover or tap a square for its exact count and coordinates. To inspect with a keyboard, tab to the grid and use the arrow keys. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
     <p>Choose <strong>4 colours</strong> for a ready-made example. Choose <strong>Blank</strong> to try your current rules on an empty grid. <strong>Demo</strong> and <strong>Highway</strong> load the original two-colour rules.</p>
     <p>Use <strong>Paint cells</strong> to edit the grid. Choose a paint colour, or choose <strong>Next colour</strong> to cycle a square through the list. To paint or add ants with a keyboard, tab to the grid, move with the arrow keys, then press Enter or Space.</p>

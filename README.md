@@ -15,7 +15,12 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 - **Paint cells** lets you choose a colour and draw on the grid. **Add ants** lets you place more ants. They move in the order you add them and share the same grid.
 - **Heatmap** sits below the grid. Each time an ant applies its rule on a square, that square gains one visit. **All visits** uses the busiest square’s count as its upper value, so the scale grows as counts rise.
 - **Recent visits** shows the last 19 visits by default. Choose any window from 1 to 10,000 moves across all ants. Older visits fade as the ants move. **Back** and **Forward** update either heatmap.
+- **Inspect a square** by hovering or tapping while a heatmap is on. You’ll see its coordinates and exact count in the selected mode. In **Recent visits**, the count is the number of visits in the window and shading also reflects their age. With a keyboard, tab to the grid and use the arrow keys.
 - **Save PNG** downloads the full pattern, including parts outside the current view. Turn on **Heatmap** first to save the selected visit map.
+
+## Experiment
+
+[When a second ant dismantles a highway](docs/highway-reversal.md) records a reproducible chase and reversal using the **Highway** preset.
 
 ## Run locally
 

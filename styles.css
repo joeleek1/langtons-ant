@@ -189,6 +189,29 @@ canvas {
 canvas.is-panning { cursor: grabbing; }
 canvas.is-editing { cursor: crosshair; touch-action: none; }
 
+.square-highlight, .square-inspector { position: absolute; pointer-events: none; }
+.square-highlight {
+  border: 1px solid #25303b;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+.square-inspector {
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #243038;
+  color: white;
+  box-shadow: 0 2px 7px #17222c33;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.square-inspector span { color: #dce4eb; font-size: 11px; }
+
 .edit-tools {
   display: flex;
   flex-wrap: wrap;

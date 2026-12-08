@@ -38,7 +38,13 @@ class LangtonsAnt {
       for (let index = moves.length - 1; index >= 0 && age < limit; index--) {
         const { key } = moves[index];
         const weight = (limit - age) / limit;
-        cells.set(key, (cells.get(key) ?? 0) + weight);
+        const cell = cells.get(key);
+        if (cell) {
+          cell.count++;
+          cell.weight += weight;
+        } else {
+          cells.set(key, { count: 1, weight });
+        }
         age++;
       }
     }

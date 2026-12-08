@@ -27,6 +27,10 @@ const heatEmpty = byId('heat-empty');
 const heatScale = byId('heat-scale');
 const heatRamp = byId('heat-ramp');
 const heatRange = byId('heat-range');
+const squareHighlight = byId('square-highlight');
+const squareInspector = byId('square-inspector');
+const squareCount = byId('square-count');
+const squareCoordinate = byId('square-coordinate');
 const boardNotice = byId('board-notice');
 const zoomOut = byId('zoom-out');
 const zoomIn = byId('zoom-in');
@@ -80,6 +84,9 @@ let height = 0;
 let running = false;
 let showHeatmap = false;
 let recentLimit = Number(recentVisits.value);
+let recentHeatmap = null;
+let hoveredPointer = null;
+let inspectedCell = null;
 let editMode = null;
 let editCursor = { x: 0, y: 0 };
 let gesture;
@@ -212,6 +219,38 @@ function cellFill(value, logPeak, recent) {
   return heatColours[Math.floor(relativeHeat * (heatColours.length - 1))];
 }
 
+function updateSquareInspector(grid = geometry()) {
+  const point = showHeatmap && (hoveredPointer ? cellAt(hoveredPointer) : inspectedCell);
+  const { cell, originX, originY, width, height } = grid;
+  const x = point ? originX + point.x * cell : 0;
+  const y = point ? originY + point.y * cell : 0;
+  const visible = Boolean(point && x < width && y < height && x + cell > 0 && y + cell > 0);
+  squareInspector.hidden = !visible;
+  squareHighlight.hidden = !visible;
+  if (!visible) return;
+
+  const count = recentHeatmap ? recentHeatmap.get(`${point.x},${point.y}`)?.count ?? 0 : simulation.visitsAt(point.x, point.y);
+  const countText = `${formatNumber(count)} ${recentHeatmap ? 'recent ' : ''}visit${count === 1 ? '' : 's'}`;
+  const coordinate = `Square (${point.x}, ${point.y})`;
+  if (squareCount.textContent !== countText) squareCount.textContent = countText;
+  if (squareCoordinate.textContent !== coordinate) squareCoordinate.textContent = coordinate;
+
+  const left = Math.max(0, x);
+  const top = Math.max(0, y);
+  squareHighlight.style.left = `${left}px`;
+  squareHighlight.style.top = `${top}px`;
+  squareHighlight.style.width = `${Math.min(width, x + cell) - left}px`;
+  squareHighlight.style.height = `${Math.min(height, y + cell) - top}px`;
+
+  const tooltipWidth = squareInspector.offsetWidth;
+  const tooltipHeight = squareInspector.offsetHeight;
+  const tooltipX = Math.max(6, Math.min(width - tooltipWidth - 6, x + (cell - tooltipWidth) / 2));
+  const above = y - tooltipHeight - 6;
+  const tooltipY = above >= 6 ? above : Math.min(height - tooltipHeight - 6, y + cell + 6);
+  squareInspector.style.left = `${tooltipX}px`;
+  squareInspector.style.top = `${tooltipY}px`;
+}
+
 function drawBoard() {
   if (!width || !height) return;
 
@@ -222,16 +261,16 @@ function drawBoard() {
   const firstY = Math.floor(-originY / cell);
   const lastY = Math.ceil((height - originY) / cell);
   const logPeak = Math.log(simulation.peakVisits);
-  const recent = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
+  recentHeatmap = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
 
   context.fillStyle = cellColours[0].fill;
   context.fillRect(0, 0, width, height);
   for (let y = firstY; y < lastY; y++) {
     for (let x = firstX; x < lastX; x++) {
-      const value = recent ? recent.get(`${x},${y}`) ?? 0
+      const value = recentHeatmap ? recentHeatmap.get(`${x},${y}`)?.weight ?? 0
         : showHeatmap ? simulation.visitsAt(x, y) : simulation.colourAt(x, y);
       if (value === 0) continue;
-      context.fillStyle = cellFill(value, logPeak, recent !== null);
+      context.fillStyle = cellFill(value, logPeak, recentHeatmap !== null);
       context.fillRect(originX + x * cell, originY + y * cell, cell, cell);
     }
   }
@@ -247,10 +286,11 @@ function drawBoard() {
     context.strokeRect(originX + editCursor.x * cell + 1, originY + editCursor.y * cell + 1, cell - 2, cell - 2);
     context.restore();
   }
+  updateSquareInspector(grid);
 }
 
 function savePattern() {
-  const recent = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
+  const recent = recentHeatmap;
   const entries = () => recent ? gridEntries(recent) : simulation.cellEntries(showHeatmap);
   const { minX, maxX, minY, maxY } = simulation.bounds(entries());
   const columns = maxX - minX + 3;
@@ -276,7 +316,7 @@ function savePattern() {
   imageContext.fillStyle = cellColours[0].fill;
   imageContext.fillRect(0, 0, image.width, image.height);
   for (const { x, y, value } of entries()) {
-    imageContext.fillStyle = cellFill(value, logPeak, recent !== null);
+    imageContext.fillStyle = cellFill(recent ? value.weight : value, logPeak, recent !== null);
     imageContext.fillRect(Math.floor(grid.originX + x * cell), Math.floor(grid.originY + y * cell), Math.max(1, cell), Math.max(1, cell));
   }
   drawGridLines(imageContext, grid);
@@ -427,6 +467,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   if (usePresetTurns && name !== 'blank') turns = [...starting.turns];
   simulation = new LangtonsAnt();
   for (let i = 0; i < starting.steps; i++) simulation.step(starting.turns);
+  inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
   presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
   fitGrid(presetBounds);
@@ -517,18 +558,25 @@ function updateRecentLimit(limit) {
 }
 
 function updateBoardLabel() {
+  board.setAttribute('role', editMode || showHeatmap ? 'application' : 'img');
+  board.tabIndex = editMode || showHeatmap ? 0 : -1;
   if (editMode) {
     const action = editMode === 'paint' ? 'paint' : 'add an ant';
     board.setAttribute('aria-label', `Simulation grid. Use arrow keys to move and Enter or Space to ${action}.`);
   } else {
     const heatLabel = usingRecentVisits() ? 'Fading heatmap of recent ant visits' : 'Heatmap of ant visits';
-    board.setAttribute('aria-label', showHeatmap ? heatLabel : 'Simulation grid showing the ants and their trails');
+    board.setAttribute('aria-label', showHeatmap ? `${heatLabel}. Use arrow keys to inspect squares.` : 'Simulation grid showing the ants and their trails');
+    board.title = showHeatmap ? '' : 'Drag to pan the grid';
   }
 }
 
 function setHeatmap(next) {
   if (showHeatmap === next) return;
   showHeatmap = next;
+  if (!showHeatmap) {
+    hoveredPointer = null;
+    inspectedCell = null;
+  }
   heatmapButton.setAttribute('aria-pressed', String(showHeatmap));
   legend.hidden = showHeatmap;
   heatmapSettings.hidden = !showHeatmap;
@@ -554,11 +602,9 @@ function setEditMode(next) {
   paintButton.setAttribute('aria-pressed', String(painting));
   antButton.setAttribute('aria-pressed', String(placingAnts));
   board.classList.toggle('is-editing', editing);
-  board.setAttribute('role', editing ? 'application' : 'img');
   const editAction = painting ? 'paint' : 'add an ant';
+  if (editing) board.title = `Click to ${editAction}`;
   updateBoardLabel();
-  board.title = editing ? `Click to ${editAction}` : 'Drag to pan the grid';
-  board.tabIndex = editing ? 0 : -1;
   paintTools.hidden = !painting;
   antTools.hidden = !placingAnts;
   drawBoard();
@@ -606,6 +652,10 @@ board.addEventListener('pointerdown', (event) => {
   if (editMode === 'place') {
     editCursor = cellAt(event);
     placeAnt(editCursor);
+    if (showHeatmap) {
+      hoveredPointer = null;
+      inspectedCell = editCursor;
+    }
     board.focus({ preventScroll: true });
     drawBoard();
     return;
@@ -628,7 +678,15 @@ board.addEventListener('pointerdown', (event) => {
 });
 
 board.addEventListener('pointermove', (event) => {
-  if (gesture?.pointer !== event.pointerId) return;
+  if (!gesture) {
+    if (showHeatmap && event.pointerType !== 'touch') {
+      hoveredPointer = { clientX: event.clientX, clientY: event.clientY };
+      inspectedCell = null;
+      updateSquareInspector();
+    }
+    return;
+  }
+  if (gesture.pointer !== event.pointerId) return;
   if (gesture.type === 'paint') {
     const point = cellAt(event);
     if (point.x === gesture.last.x && point.y === gesture.last.y) return;
@@ -641,6 +699,8 @@ board.addEventListener('pointermove', (event) => {
     const dy = event.clientY - gesture.startY;
     if (!gesture.moved && Math.hypot(dx, dy) < 4) return;
     gesture.moved = true;
+    hoveredPointer = null;
+    inspectedCell = null;
     setRunning(false);
     presetBounds = null;
     board.classList.add('is-panning');
@@ -652,6 +712,12 @@ board.addEventListener('pointermove', (event) => {
 
 function finishGesture(event) {
   if (gesture?.pointer !== event.pointerId) return;
+  if (showHeatmap && gesture.type === 'pan' && !gesture.moved && event.type === 'pointerup' && event.pointerType !== 'mouse') {
+    hoveredPointer = null;
+    inspectedCell = cellAt(event);
+    updateSquareInspector();
+    announcement.textContent = `${squareCoordinate.textContent}. ${squareCount.textContent}.`;
+  }
   gesture = null;
   board.classList.remove('is-panning');
 }
@@ -659,18 +725,39 @@ function finishGesture(event) {
 board.addEventListener('pointerup', finishGesture);
 board.addEventListener('pointercancel', finishGesture);
 board.addEventListener('lostpointercapture', finishGesture);
+board.addEventListener('pointerleave', () => {
+  if (!hoveredPointer) return;
+  hoveredPointer = null;
+  updateSquareInspector();
+});
 
 board.addEventListener('focus', drawBoard);
 board.addEventListener('blur', drawBoard);
 board.addEventListener('keydown', (event) => {
-  if (!editMode) return;
   const heading = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(event.key);
+  if (!editMode) {
+    if (!showHeatmap || heading === -1) return;
+    const point = hoveredPointer ? cellAt(hoveredPointer) : inspectedCell ?? { x: Math.round(view.x), y: Math.round(view.y) };
+    const [dx, dy] = directions[heading];
+    hoveredPointer = null;
+    inspectedCell = { x: point.x + dx, y: point.y + dy };
+    presetBounds = null;
+    keepInView(inspectedCell);
+    event.preventDefault();
+    drawBoard();
+    announcement.textContent = `${squareCoordinate.textContent}. ${squareCount.textContent}.`;
+    return;
+  }
   if (heading !== -1) {
     const [dx, dy] = directions[heading];
     editCursor.x += dx;
     editCursor.y += dy;
     presetBounds = null;
     keepInView(editCursor);
+    if (showHeatmap) {
+      hoveredPointer = null;
+      inspectedCell = editCursor;
+    }
   } else if (event.key === ' ' || event.key === 'Enter') {
     if (editMode === 'place') {
       if (!event.repeat) placeAnt(editCursor);
