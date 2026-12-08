@@ -177,7 +177,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
   background: #fdfefa;
 }
 
-canvas {
+#board {
   display: block;
   width: 100%;
   height: clamp(358px, 34vw, 472px);
@@ -186,8 +186,8 @@ canvas {
   touch-action: pan-y;
 }
 
-canvas.is-panning { cursor: grabbing; }
-canvas.is-editing { cursor: crosshair; touch-action: none; }
+#board.is-panning { cursor: grabbing; }
+#board.is-editing { cursor: crosshair; touch-action: none; }
 
 .square-highlight, .square-inspector { position: absolute; pointer-events: none; }
 .square-highlight {
@@ -400,6 +400,16 @@ canvas.is-editing { cursor: crosshair; touch-action: none; }
 .preset:hover { background: #e9ede8; }
 .preset[aria-pressed="true"] { border-color: #dce4fc; background: white; color: var(--blue-dark); box-shadow: 0 1px 2px #14224d12; }
 
+.reversal-preset, .seed-preset { display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-color: var(--line); text-align: left; }
+.reversal-preset { width: 100%; margin-top: 8px; background: #f5f7ff; border-color: #dce4fc; color: var(--blue-dark); }
+.reversal-preset:hover, .reversal-preset[aria-pressed="true"], .seed-preset[aria-pressed="true"] { background: var(--blue-soft); border-color: #aebff8; }
+.reversal-preset .icon { width: 15px; height: 15px; }
+.preset-detail { margin-left: auto; color: var(--muted); font-size: 11px; }
+.seed-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.seed-preset { background: white; }
+.seed-preset:hover { background: #f5f6f3; }
+.preset-preview { flex: none; width: 18px; height: 18px; border: 1px solid #33404736; border-radius: 3px; image-rendering: pixelated; }
+
 .shortcuts { display: flex; flex-wrap: wrap; gap: 16px; padding: 15px 0 12px; color: var(--muted); font-size: 12px; }
 .shortcuts span { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -446,7 +456,7 @@ dialog strong { color: var(--ink); }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .intro { padding: 23px 0; }
-  canvas { height: clamp(322px, 55vw, 410px); }
+  #board { height: clamp(322px, 55vw, 410px); }
 }
 
 @media (max-width: 530px) {

@@ -4,6 +4,8 @@
 
 Open the link and select **Play** to run the demo. Choose **Blank** to start from an empty grid, **Highway** to see the repeating trail, or **4 colours** to try a different rule set.
 
+Choose **Chessboard**, **Stripes**, **Dots** or **Frames** to start with a 16 × 16 blue-and-white pattern. These grids use your current colour rules, so you can compare how the same ant behaves on different starting squares.
+
 ## How it works
 
 An ant reads the colour of its square and follows that colour’s movement rule. It changes the square to the next colour in the list, then moves one square. In the classic demo, it turns left on white, turns right on blue, and cycles between those two colours.
@@ -20,7 +22,9 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 
 ## Experiment
 
-[When a second ant dismantles a highway](docs/highway-reversal.md) records a reproducible chase and reversal using the **Highway** preset.
+Open the [**Ladder reversal** preset](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. Both ants start in position at step 11,000. The [experiment write-up](docs/highway-reversal.md) explains the chase and gives checkpoints for the reversal.
+
+[Highway starting positions](docs/highway-starts.md) shows two blank-grid setups that grow early ladders, with screenshots of the placements and the resulting trails.
 
 ## Run locally
 

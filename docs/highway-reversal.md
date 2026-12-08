@@ -4,6 +4,12 @@ In Langton’s Ant, the diagonal trail that looks like a ladder is called a **hi
 
 ## Reproduce the run
 
+Open [**Ladder reversal**](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. The two ants are already in their starting squares. Use **Back** and **Forward** to inspect steps **11,048–11,050** and watch the trail shrink by about **11,580**.
+
+![Ladder reversal preset at step 11,000 with the first ant at the head of the blue trail and the second ant near its entrance](images/ladder-reversal-start.png)
+
+To place the second ant yourself, use the **Highway** preset.
+
 1. Open [Langton’s Ant](https://joeleek1.github.io/langtons-ant/) and choose **Highway**. This loads step **11,000** with the first ant on `(34, 14)`, facing down.
 2. Turn on **Heatmap** and hover or tap to find square **`(17, 0)`**. That is 17 squares left and 14 up from the first ant. Select **Add ants** and place one ant there. It starts facing up.
 3. Exit **Add ants** and turn off **Heatmap** so you can see each square’s current colour. Use **Forward** to inspect steps **11,048–11,050**, then run to about **11,580** and watch the established ladder shrink.

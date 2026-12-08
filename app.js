@@ -64,11 +64,23 @@ const recentGradient = `linear-gradient(to right, ${recentColour}0d, ${recentCol
 const minRecentVisits = Number(recentVisits.min);
 const maxRecentVisits = Number(recentVisits.max);
 const colourDefaults = [...defaultTurns, 1, 1, 0, 2];
+const seedSize = 16;
+const classicHighway = { steps: 11_000, turns: defaultTurns };
 const presets = {
-  blank: { steps: 0, turns: defaultTurns },
+  blank: {},
   demo: { steps: 640, turns: defaultTurns },
-  highway: { steps: 11_000, turns: defaultTurns },
+  highway: classicHighway,
   'four-colours': { steps: 12_000, turns: [-1, -1, 1, 1] },
+  'ladder-reversal': { ...classicHighway, secondAnt: [17, 0] },
+  chessboard: { seed: (column, row) => (column + row) % 2 === 1 },
+  stripes: { seed: (_column, row) => Math.floor(row / 2) % 2 === 0 },
+  dots: { seed: (column, row) => column % 3 === 1 && row % 3 === 1 },
+  frames: {
+    seed: (column, row) => {
+      const inset = Math.min(column, row, seedSize - 1 - column, seedSize - 1 - row);
+      return inset === 0 || inset === 5;
+    },
+  },
 };
 const zoomLevels = [4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
 const defaultZoom = zoomLevels.indexOf(23);
@@ -460,13 +472,46 @@ function rewindStep() {
   announcePosition();
 }
 
+function* seedSquares(seed) {
+  for (let row = 0; row < seedSize; row++) {
+    for (let column = 0; column < seedSize; column++) {
+      if (seed(column, row)) yield [column, row];
+    }
+  }
+}
+
+function drawPresetPreviews() {
+  for (const button of presetButtons) {
+    const preview = button.querySelector('.preset-preview');
+    if (!preview) continue;
+    preview.width = seedSize;
+    preview.height = seedSize;
+    const previewContext = preview.getContext('2d');
+    previewContext.fillStyle = cellColours[0].fill;
+    previewContext.fillRect(0, 0, seedSize, seedSize);
+    previewContext.fillStyle = cellColours[1].fill;
+    for (const [column, row] of seedSquares(presets[button.dataset.preset].seed)) {
+      previewContext.fillRect(column, row, 1, 1);
+    }
+  }
+}
+
 function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   setRunning(false);
+  const { steps: startingStep = 0, turns: presetTurns, seed, secondAnt } = presets[name];
+  if (usePresetTurns && (seed || secondAnt)) {
+    setEditMode(null);
+    setHeatmap(false);
+  }
   preset = name;
-  const starting = presets[name];
-  if (usePresetTurns && name !== 'blank') turns = [...starting.turns];
+  if (usePresetTurns && presetTurns) turns = [...presetTurns];
   simulation = new LangtonsAnt();
-  for (let i = 0; i < starting.steps; i++) simulation.step(starting.turns);
+  if (seed) {
+    const centre = seedSize / 2;
+    for (const [column, row] of seedSquares(seed)) simulation.paint(column - centre, row - centre, 1);
+  }
+  for (let i = 0; i < startingStep; i++) simulation.step(presetTurns);
+  if (secondAnt) simulation.addAnt(...secondAnt);
   inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
   presetBounds = simulation.bounds(simulation.cellEntries(showHeatmap));
@@ -786,7 +831,7 @@ byId('step').addEventListener('click', takeStep);
 byId('reset').addEventListener('click', () => loadPreset(preset));
 speedControl.addEventListener('input', updateSpeed);
 byId('restore-rules').addEventListener('click', () => {
-  const startingTurns = presets[preset].turns;
+  const startingTurns = presets[preset].turns ?? defaultTurns;
   const defaults = turns.map((turn, index) => startingTurns[index] ?? colourDefaults[index]);
   if (turns.some((turn, index) => turn !== defaults[index])) simulation.discardFuture();
   turns = defaults;
@@ -856,7 +901,9 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-loadPreset(preset, { announce: false });
+const linkedPreset = new URLSearchParams(window.location.search).get('preset');
+drawPresetPreviews();
+loadPreset(Object.hasOwn(presets, linkedPreset) ? linkedPreset : preset, { usePresetTurns: true, announce: false });
 updateSpeed();
 resizeBoard();
 new ResizeObserver(resizeBoard).observe(board);
