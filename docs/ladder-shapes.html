@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Watch 66 Langton’s ants build and extend a shared ladder. Compare horizontal, vertical and oblique trails with playable checkpoints and screenshots.">
+  <meta name="description" content="Explore the five-colour 14° Langton’s Ant ladder and compare shared trails, with playable checkpoints and screenshots.">
   <title>Ladder shapes and angles · Maths Lab</title>
   <link rel="stylesheet" href="../styles.css">
 </head>
@@ -11,16 +11,44 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">Maths Lab</a>
-      <a class="button" href="../index.html?preset=66-ant-ladder">Open 66-ant ladder</a>
+      <a class="button" href="../index.html?preset=14-degree-ladder">Open the 14° ladder</a>
     </div>
   </header>
 
   <main class="container">
     <h1>Ladder shapes and angles</h1>
-    <p>Two ants build the tip of the longest shared ladder in this experiment, while 64 add paint farther back. Other rules produce a vertical ladder and a five-colour trail just 14° from horizontal.</p>
+    <p>A five-colour rule builds a patterned band just 14° from horizontal. Four ants is the largest group we verified building a shared ladder with every ant placed on the blank grid before play. <a href="../index.html?preset=four-ant-ladder-followers">Open the four-ant ladder</a>.</p>
+
+    <section aria-labelledby="angles">
+      <h2 id="angles">Compare the angles</h2>
+      <p>The angle is measured from the horizontal. Shifts are given in grid squares per cycle.</p>
+      <div class="table-wrap card">
+        <table aria-label="Ladder directions and angles">
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Angle</th><th scope="col">Shift</th><th scope="col">Shape</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="../index.html?preset=six-ant-horizontal-ladder">Sideways pair</a></th><td>0°</td><td>2 right</td><td>A travelling 16-square patch</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=14-degree-ladder">Five-colour ladder</a></th><td>14.0°</td><td>4 right, 1 down</td><td>A wide, shallow patterned band</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=three-ant-shallow-ladder">Shallow shared ladder</a></th><td>31.0°</td><td>5 right, 3 down</td><td>Two ants at the tip, with followers</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=ladder-starter">Classic ladder</a></th><td>45°</td><td>2 left, 2 up</td><td>The familiar diagonal staircase</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=six-ant-shared-ladder">Steep shared ladder</a></th><td>59.0°</td><td>3 right, 5 up</td><td>Two ants at the tip and a third behind</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=four-ant-ladder-followers">Ladder with two followers</a></th><td>59.0°</td><td>3 left, 5 down</td><td>Two ants add paint behind the leading pair</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>See the original shared ladders and the sideways patch in the <a href="six-ant-highways.html">shared ladder write-up</a>.</p>
+
+      <h3 id="five-colours">A shallow five-colour band</h3>
+      <p>One ant starts facing up on a blank square grid. The rules are left, left, around, around, right in colour order. The ant adds a repeating 19-square motif to the band every 123 steps, advancing four squares right and one down. <a href="../index.html?preset=14-degree-ladder-start">Start on a blank grid</a> or <a href="../index.html?preset=14-degree-ladder">open the 14° ladder at step 12,000</a>.</p>
+      <figure class="card">
+        <img src="images/14-degree-ladder.png" alt="A broad multicolour ladder sloping slightly down to the right at step 12,000." loading="lazy">
+        <figcaption>The patterned band emerges from the earlier cluster of painted squares.</figcaption>
+      </figure>
+
+      <p>See the close-up of the repeated colours, the rule for each colour and the measured checkpoints in the <a href="https://github.com/joeleek1/langtons-ant/blob/main/docs/14-degree-ladder.md">14° ladder write-up on GitHub</a>.</p>
+    </section>
 
     <section aria-labelledby="team">
-      <h2 id="team">66 ants adding to one ladder</h2>
+      <h2 id="team">66 ants with staged placement</h2>
       <p>Start with the three-ant ladder using the classic rules. The first three ants face up at (0, 0), (−3, −3) and (−3, 2), in that order. Let them run to step 150,000, then add 63 upward-facing ants along the existing trail. The first goes at (2253, 1349). Place each subsequent one 80 squares right and 48 down from the last, ending at (7213, 4325). <a href="../index.html?preset=66-ant-ladder">Open all 66 ants at step 152,800</a>.</p>
       <figure class="card">
         <img src="images/66-ant-ladder.png" alt="The whole shared ladder at step 152,800, with ants spaced from the middle of the trail to its lower-right tip.">
@@ -42,40 +70,6 @@
         <figcaption>Behind the tip, each added ant paints 212 white squares blue and clears 176 blue squares per cycle.</figcaption>
       </figure>
       <p>The board grows from 41,456 blue squares at placement to 57,974 at the checkpoint. Use <strong>Jump to step</strong> to see the change from three ants at 149,999 to 66 at 150,000.</p>
-    </section>
-
-    <section aria-labelledby="angles">
-      <h2 id="angles">Compare the angles</h2>
-      <p>The angle is measured from the horizontal. Shifts are given in grid squares per cycle.</p>
-      <div class="table-wrap card">
-        <table aria-label="Ladder directions and angles">
-          <thead><tr><th scope="col">Pattern</th><th scope="col">Angle</th><th scope="col">Shift</th><th scope="col">Shape</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><a href="../index.html?preset=six-ant-horizontal-ladder">Sideways pair</a></th><td>0°</td><td>2 right</td><td>A travelling 16-square patch</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=14-degree-ladder">Five-colour ladder</a></th><td>14.0°</td><td>4 right, 1 down</td><td>A wide, shallow patterned band</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=three-ant-shallow-ladder">Shallow shared ladder</a></th><td>31.0°</td><td>5 right, 3 down</td><td>Two ants at the tip, with followers</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=ladder-starter">Classic ladder</a></th><td>45°</td><td>2 left, 2 up</td><td>The familiar diagonal staircase</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=six-ant-shared-ladder">Steep shared ladder</a></th><td>59.0°</td><td>3 right, 5 up</td><td>Two ants at the tip and a third behind</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=four-ant-ladder-followers">Ladder with two followers</a></th><td>59.0°</td><td>3 left, 5 down</td><td>Two ants add paint behind the leading pair</td></tr>
-            <tr><th scope="row"><a href="../index.html?preset=vertical-ladder">Three-colour ladder</a></th><td>90°</td><td>2 up</td><td>A narrow, upright strip</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>See the original shared ladders and the sideways patch in the <a href="six-ant-highways.html">shared ladder write-up</a>.</p>
-
-      <h3 id="five-colours">A shallow five-colour band</h3>
-      <p>On a blank square grid, start a single ant facing up. Set the rules to left, left, around, around, right in colour order. The ant builds a wide patterned band that advances four squares right and one down every 123 steps, adding a net 19 coloured squares each period. We checked the path, heading and growth rate from step 6,005 through step 20,000. <a href="../index.html?preset=14-degree-ladder">Open the 14° ladder at step 12,000</a>.</p>
-      <figure class="card">
-        <img src="images/14-degree-ladder.png" alt="A broad multicolour ladder sloping slightly down to the right at step 12,000." loading="lazy">
-        <figcaption>The patterned band emerges from the earlier cluster of painted squares.</figcaption>
-      </figure>
-
-      <h3 id="vertical">Straight up from step zero</h3>
-      <p>Start a single ant facing up on a blank grid with the rules left, right, straight in colour order. Every 18 steps it moves two squares up and adds six coloured squares. The pattern starts immediately and was checked through step 20,000. <a href="../index.html?preset=vertical-ladder">Open the vertical ladder at step 360</a>.</p>
-      <figure class="card">
-        <img src="images/vertical-ladder.png" alt="A narrow teal trail running straight up from the starting area at step 360." loading="lazy">
-        <figcaption>After 360 steps the ant has climbed 40 squares, leaving a three-square-wide strip.</figcaption>
-      </figure>
     </section>
   </main>
 </body>

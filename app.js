@@ -89,6 +89,7 @@ function seedFromCoordinates(coordinates) {
 const classicHighway = { steps: 11_000, turns: defaultTurns };
 const sixAntStart = { turns: defaultTurns, addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]] };
 const shallowLadderStart = { turns: defaultTurns, addedAnts: [[-3, -3], [-3, 2]] };
+const fiveColourLadder = { turns: [-1, -1, 2, 2, 1] };
 const presets = {
   blank: {},
   demo: { steps: 640, turns: defaultTurns },
@@ -129,8 +130,8 @@ const presets = {
       ants: Array.from({ length: 63 }, (_, i) => [2253 + 80 * i, 1349 + 48 * i]),
     },
   },
-  'vertical-ladder': { steps: 360, turns: [-1, 1, 0] },
-  '14-degree-ladder': { steps: 12_000, turns: [-1, -1, 2, 2, 1] },
+  '14-degree-ladder-start': fiveColourLadder,
+  '14-degree-ladder': { ...fiveColourLadder, steps: 12_000 },
   'ladder-starter': {
     turns: defaultTurns,
     seed: seedFromCoordinates(ladderStarterCells),

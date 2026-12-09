@@ -66,7 +66,9 @@ Open the [shared ladder at step 2,600](https://joeleek1.github.io/langtons-ant/?
 
 Explore a [shallower three-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=three-ant-shallow-ladder), a [ladder with two followers](https://joeleek1.github.io/langtons-ant/?preset=four-ant-ladder-followers), or a [pair that carries a 16-square pattern horizontally](https://joeleek1.github.io/langtons-ant/?preset=six-ant-horizontal-ladder).
 
-See [66 ants adding to one ladder](https://joeleek1.github.io/langtons-ant/?preset=66-ant-ladder), or compare trails from horizontal to vertical in the [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html).
+The five-colour ladder builds a band of repeating motifs at 14° from horizontal. [Start on a blank grid](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder-start), [open the ladder at step 12,000](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder), or [read the five-colour experiment](docs/14-degree-ladder.md).
+
+The [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html) compares the directions and includes the staged 66-ant experiment, in which 63 ants join at step 150,000.
 
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 
