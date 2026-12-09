@@ -62,7 +62,9 @@ Every pair of ants interacts through shared paint during both the [28-step loop]
 
 Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.
 
-[Two ants building one highway](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html) shows the shared 102-step ladder and the later trails visible around step 2,600, with screenshots and measured cycles.
+Open the [shared ladder at step 2,600](https://joeleek1.github.io/langtons-ant/?preset=six-ant-shared-ladder) to see two ants build at the tip while a third adds to the trail behind them. The [shared ladder write-up](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html) gives the interaction counts, screenshots and more checkpoints.
+
+Explore a [shallower three-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=three-ant-shallow-ladder), a [ladder with two followers](https://joeleek1.github.io/langtons-ant/?preset=four-ant-ladder-followers), or a [pair that carries a 16-square pattern horizontally](https://joeleek1.github.io/langtons-ant/?preset=six-ant-horizontal-ladder).
 
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 

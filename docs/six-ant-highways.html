@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A six-ant Langton’s Ant experiment with two ants building a shared 102-step highway. Screenshots show the paired ladder and later trails.">
+  <meta name="description" content="In Langton’s Ant, two ants extend a shared ladder while a third adds paint behind them. Explore the six-ant checkpoint and other shared ladders.">
   <title>Two ants building one highway · Maths Lab</title>
   <link rel="stylesheet" href="../styles.css">
 </head>
@@ -11,13 +11,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../index.html">Maths Lab</a>
-      <a class="button" href="../index.html?preset=six-ant-start">Play Six-ant start</a>
+      <a class="button" href="../index.html?preset=six-ant-shared-ladder">Open at step 2,600</a>
     </div>
   </header>
 
   <main class="container">
     <h1>Two ants building one highway</h1>
-    <p>Around step 2,600 of <strong>Six-ant start</strong>, ants 1 and 6 can be seen extending the same ladder. Every 102 steps, both return to their previous headings three squares right and five up. Ant 2 is adding more blue squares farther back along their route.</p>
+    <p>At step 2,600 of <strong>Six-ant start</strong>, ants 1 and 6 extend the same ladder. Every 102 steps, both return to their previous headings three squares right and five up. Farther back, ant 2 adds paint to the trail they left. <a href="../index.html?preset=six-ant-shared-ladder">Open the shared ladder at step 2,600</a>.</p>
 
     <figure class="card">
       <img src="images/six-ant-highways-2600.png" alt="The six-ant grid at step 2,600. Ants 1 and 6 are at the top of the steep trail. Ant 2 is farther back on their route. Ants 3 and 4 are on separate trails.">
@@ -26,7 +26,7 @@
 
     <section aria-labelledby="pair-title">
       <h2 id="pair-title">How the pair shares the work</h2>
-      <p>From step 2,498 to 2,600, both ants took 102 moves. Their paths used <strong>25 of the same squares</strong>. Each ant turned 57 white squares blue and 45 blue squares white over that interval, a net gain of 12 blue squares apiece.</p>
+      <p>From step 2,498 to 2,600, both ants took 102 moves. Their paths used <strong>25 of the same squares</strong>. Ant 1 turned on blue squares last painted by ant 6 fifteen times, and ant 6 turned on paint from ant 1 twenty times. Each ant made a net gain of 12 blue squares.</p>
       <figure class="card">
         <img src="images/six-ant-shared-tip.png" alt="A close-up of ants 1 and 6 at the tip of the shared blue ladder at step 2,600." loading="lazy">
         <figcaption>At step 2,600, ant 1 was at (50, −108) and ant 6 was at (47, −107).</figcaption>
@@ -35,7 +35,7 @@
 
     <section aria-labelledby="cycles-title">
       <h2 id="cycles-title">A third ant adds to the trail</h2>
-      <p>Ant 2 advances six squares right and ten up every 388 steps, along the same slope as the shared highway. In the cycle from 2,324 to 2,712 it visited 179 distinct squares. At least one of the pair had already visited 101 of them since step 616. Ant 2 added a net 36 blue squares during that cycle.</p>
+      <p>At step 2,600, ant 2 is at (0, −44), facing up. Every 388 steps it advances six squares right and ten up, along the same slope as the shared highway. From step 2,324 to 2,712 it visited 179 distinct squares, including 101 the builders had already used. It painted 212 white squares blue and cleared 176 blue squares, a net gain of 36. Of the blue squares it cleared, 13 were last painted by ant 1 and 28 by ant 6.</p>
       <p>Ants 3 and 4 build their own 104-step diagonal ladders.</p>
       <div class="table-wrap card">
         <table aria-label="Measured repeating cycles in the six-ant run">
@@ -48,7 +48,7 @@
           </tbody>
         </table>
       </div>
-      <p>The first step in the table is the earliest measured start of the repeat for each row. Both ants in the shared ladder were repeating by step 616. We compared positions and headings one period apart through step 10,000.</p>
+      <p>The first step in the table is the earliest measured start of the repeat for each row. We compared positions and headings one period apart through step 10,000 for all rows, and through step 40,000 for the shared ladder and its follower.</p>
       <figure class="card">
         <img src="images/six-ant-highways-4000.png" alt="At step 4,000, ants 1 and 6 are farther along the shared highway and ant 2 is working on its lower stretch." loading="lazy">
         <figcaption>Step 4,000. Ants 1 and 6 are still building at the tip. Ant 2 has moved farther up the trail behind them.</figcaption>
@@ -57,7 +57,34 @@
 
     <section aria-labelledby="replay-title">
       <h2 id="replay-title">Replay the run</h2>
-      <p>Open <a href="../index.html?preset=six-ant-start">Six-ant start</a> and press <strong>Play</strong>. Zoom out as the trails grow, then pause near step 2,600. Use <strong>Back</strong> and <strong>Forward</strong> to inspect the tips a move at a time.</p>
+      <p>Open the <a href="../index.html?preset=six-ant-shared-ladder">step 2,600 checkpoint</a> and use <strong>Back</strong> and <strong>Forward</strong> to inspect the ants a move at a time. To watch the ladder form, open <a href="../index.html?preset=six-ant-start">Six-ant start</a> and press <strong>Play</strong>.</p>
+    </section>
+
+    <section aria-labelledby="more-ladders">
+      <h2 id="more-ladders">More shared ladders</h2>
+      <p>These starts use a blank square grid and the classic rules of left on white and right on blue. All ants face up and move in placement order. The first ant starts at (0, 0), positive x is right, and positive y is down.</p>
+
+      <h3 id="three-ant-ladder">A shallower ladder with three ants</h3>
+      <p>Add ants at (−3, −3) and (−3, 2). By step 21, ants 1 and 2 are repeating a 102-step cycle that advances five right and three down. Ant 3 follows the shallower trail and advances ten right and six down in 688 steps. Over the cycle ending at step 3,200, it turned on blue left by the leaders 47 times and added a net 28 blue squares. All three repeats held through step 40,000. <a href="../index.html?preset=three-ant-shallow-ladder">Open the three-ant ladder at step 3,200</a>.</p>
+      <figure class="card">
+        <img src="images/three-ant-shallow-ladder.png" alt="The shallow blue ladder at step 3,200. Two ants are at the lower right tip and a third follows from nearer the left." loading="lazy">
+        <figcaption>The two ants at the tip and the slower follower build along the same slope.</figcaption>
+      </figure>
+
+      <h3 id="two-followers">Two builders and two followers</h3>
+      <p>Add ants at (0, 0), (−1, −1) and (3, −3). Ants 1 and 3 extend a ladder three left and five down every 102 steps. Behind them, ant 2 covers six left and ten down in 388 steps and adds a net 36 blue squares in the cycle ending at step 10,000. Ant 4 covers that distance in 232 steps, turns on paint left by ant 2 twelve times, and adds a net 28 blue squares in its cycle ending at the same step. <a href="../index.html?preset=four-ant-ladder-followers">Open the two followers at step 10,000</a>.</p>
+      <p>The followers leave their original translating cycles around step 14,450. The two ants at the tip keep their 102-step cycle through step 40,000.</p>
+      <figure class="card">
+        <img src="images/four-ant-ladder-followers.png" alt="A long ladder descending left at step 10,000, with two ants at its tip and two spaced out behind." loading="lazy">
+        <figcaption>The leader pair is at the bottom. The two followers work on different stretches of the trail.</figcaption>
+      </figure>
+
+      <h3 id="horizontal-pattern">Two ants carry a pattern sideways</h3>
+      <p>Add ants at (0, 4), (3, −2), (−2, −1), (2, 0) and (2, 3). Ants 5 and 6 advance two squares right every 96 steps. In the cycle ending at step 10,000 they shared 31 squares. Ant 5 added a net 16 blue squares, and ant 6 cleared a net 16. We compared the patch at steps 9,904, 10,000 and 10,096. It had the same shape each time and sat two squares farther right in each successive snapshot. The ants' paths and headings repeated through step 40,000. <a href="../index.html?preset=six-ant-horizontal-ladder">Open the horizontal pattern at step 10,000</a>.</p>
+      <figure class="card">
+        <img src="images/six-ant-horizontal-pattern.png" alt="Close-up of the two ants and their compact blue pattern near the right edge of the board at step 10,000." loading="lazy">
+        <figcaption>The moving patch sits to the right of the other trails.</figcaption>
+      </figure>
     </section>
   </main>
 </body>

@@ -87,6 +87,7 @@ function seedFromCoordinates(coordinates) {
 }
 
 const classicHighway = { steps: 11_000, turns: defaultTurns };
+const sixAntStart = { turns: defaultTurns, addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]] };
 const presets = {
   blank: {},
   demo: { steps: 640, turns: defaultTurns },
@@ -114,10 +115,11 @@ const presets = {
     addedAnts: [[4, -3]],
     seed: seedFromCoordinates(['3,-2', '5,-2', '1,-1', '6,-1', '0,0', '6,0', '1,1', '5,1', '2,2', '3,2']),
   },
-  'six-ant-start': {
-    turns: defaultTurns,
-    addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]],
-  },
+  'six-ant-start': sixAntStart,
+  'six-ant-shared-ladder': { ...sixAntStart, stepsAfterPlacement: 2_600 },
+  'three-ant-shallow-ladder': { turns: defaultTurns, addedAnts: [[-3, -3], [-3, 2]], stepsAfterPlacement: 3_200 },
+  'four-ant-ladder-followers': { turns: defaultTurns, addedAnts: [[0, 0], [-1, -1], [3, -3]], stepsAfterPlacement: 10_000 },
+  'six-ant-horizontal-ladder': { turns: defaultTurns, addedAnts: [[0, 4], [3, -2], [-2, -1], [2, 0], [2, 3]], stepsAfterPlacement: 10_000 },
   'ladder-starter': {
     turns: defaultTurns,
     seed: seedFromCoordinates(ladderStarterCells),
@@ -705,7 +707,7 @@ function refreshPresetControls() {
 
 function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   setRunning(false);
-  const { steps: startingStep = 0, turns: presetTurns, seed, addedAnts = [] } = presets[name];
+  const { steps: startingStep = 0, stepsAfterPlacement = 0, turns: presetTurns, seed, addedAnts = [] } = presets[name];
   if (usePresetTurns && (seed || addedAnts.length)) {
     setEditMode(null);
     setHeatmap(false);
@@ -718,6 +720,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   }
   for (let i = 0; i < startingStep; i++) simulation.step(presetTurns);
   for (const [x, y] of addedAnts) simulation.addAnt(x, y);
+  for (let i = 0; i < stepsAfterPlacement; i++) simulation.step(presetTurns);
   inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
   view.following = true;
