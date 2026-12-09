@@ -17,7 +17,7 @@
 
   <main class="container">
     <h1>Ladder shapes and angles</h1>
-    <p>A five-colour rule builds a patterned band just 14° from horizontal. Four ants is the largest group we verified building a shared ladder with every ant placed on the blank grid before play. <a href="../index.html?preset=four-ant-ladder-followers">Open the four-ant ladder</a>.</p>
+    <p>A five-colour rule builds a patterned band just 14° from horizontal. Under the classic two-colour rules, five ants can build along one ladder at about 31° or 59°, with every ant placed on the blank grid before play. <a href="six-ant-highways.html#five-ants">Read about both five-ant starts</a>.</p>
 
     <section aria-labelledby="angles">
       <h2 id="angles">Compare the angles</h2>
@@ -29,9 +29,11 @@
             <tr><th scope="row"><a href="../index.html?preset=six-ant-horizontal-ladder">Sideways pair</a></th><td>0°</td><td>2 right</td><td>A travelling 16-square patch</td></tr>
             <tr><th scope="row"><a href="../index.html?preset=14-degree-ladder">Five-colour ladder</a></th><td>14.0°</td><td>4 right, 1 down</td><td>A wide, shallow patterned band</td></tr>
             <tr><th scope="row"><a href="../index.html?preset=three-ant-shallow-ladder">Shallow shared ladder</a></th><td>31.0°</td><td>5 right, 3 down</td><td>Two ants at the tip, with followers</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=five-ant-shallow-ladder">Shallow five-ant ladder</a></th><td>31.0°</td><td>5 right, 3 down</td><td>Three followers add paint behind the leading pair</td></tr>
             <tr><th scope="row"><a href="../index.html?preset=ladder-starter">Classic ladder</a></th><td>45°</td><td>2 left, 2 up</td><td>The familiar diagonal staircase</td></tr>
             <tr><th scope="row"><a href="../index.html?preset=six-ant-shared-ladder">Steep shared ladder</a></th><td>59.0°</td><td>3 right, 5 up</td><td>Two ants at the tip and a third behind</td></tr>
             <tr><th scope="row"><a href="../index.html?preset=four-ant-ladder-followers">Ladder with two followers</a></th><td>59.0°</td><td>3 left, 5 down</td><td>Two ants add paint behind the leading pair</td></tr>
+            <tr><th scope="row"><a href="../index.html?preset=five-ant-ladder">Steep five-ant ladder</a></th><td>59.0°</td><td>3 left, 5 down</td><td>Three followers, two of them reworking each other's paint</td></tr>
           </tbody>
         </table>
       </div>
@@ -47,30 +49,6 @@
       <p>See the close-up of the repeated colours, the rule for each colour and the measured checkpoints in the <a href="https://github.com/joeleek1/langtons-ant/blob/main/docs/14-degree-ladder.md">14° ladder write-up on GitHub</a>.</p>
     </section>
 
-    <section aria-labelledby="team">
-      <h2 id="team">66 ants with staged placement</h2>
-      <p>Start with the three-ant ladder using the classic rules. The first three ants face up at (0, 0), (−3, −3) and (−3, 2), in that order. Let them run to step 150,000, then add 63 upward-facing ants along the existing trail. The first goes at (2253, 1349). Place each subsequent one 80 squares right and 48 down from the last, ending at (7213, 4325). <a href="../index.html?preset=66-ant-ladder">Open all 66 ants at step 152,800</a>.</p>
-      <figure class="card">
-        <img src="images/66-ant-ladder.png" alt="The whole shared ladder at step 152,800, with ants spaced from the middle of the trail to its lower-right tip.">
-        <figcaption>The original pair extends the ladder at the lower-right tip. The added ants are spaced along the part of the ladder the pair already built.</figcaption>
-      </figure>
-      <p>Each ant added more blue squares than it cleared over its own cycle. Each of the 63 added ants turned 41 times on blue squares last painted by the two leaders. Every ant was part of the same chain of interactions through paint. We checked four complete movement cycles for each ant up to step 152,800.</p>
-      <div class="table-wrap card">
-        <table aria-label="How the 66 ants contribute">
-          <thead><tr><th scope="col">Ants</th><th scope="col">Steps per cycle</th><th scope="col">Shift</th><th scope="col">Net blue squares per ant</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">1 and 2</th><td>102</td><td>5 right, 3 down</td><td>+12</td></tr>
-            <tr><th scope="row">3</th><td>688</td><td>10 right, 6 down</td><td>+28</td></tr>
-            <tr><th scope="row">4 to 66</th><td>388</td><td>10 right, 6 down</td><td>+36</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figure class="card">
-        <img src="images/66-ant-ladder-detail.png" alt="Close-up of several of the added ants working at intervals along the same blue ladder." loading="lazy">
-        <figcaption>Behind the tip, each added ant paints 212 white squares blue and clears 176 blue squares per cycle.</figcaption>
-      </figure>
-      <p>The board grows from 41,456 blue squares at placement to 57,974 at the checkpoint. Use <strong>Jump to step</strong> to see the change from three ants at 149,999 to 66 at 150,000.</p>
-    </section>
   </main>
 </body>
 </html>

@@ -68,7 +68,7 @@ Explore a [shallower three-ant ladder](https://joeleek1.github.io/langtons-ant/?
 
 The five-colour ladder builds a band of repeating motifs at 14° from horizontal. [Start on a blank grid](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder-start), [open the ladder at step 12,000](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder), or [read the five-colour experiment](docs/14-degree-ladder.md).
 
-The [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html) compares the directions and includes the staged 66-ant experiment, in which 63 ants join at step 150,000.
+The [steep five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-ladder) and the [shallow five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-shallow-ladder) both have two ants extending the tip and three adding paint behind them. All five start on a blank grid and use the classic white-left and blue-right rules. The [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html) compares the directions.
 
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 

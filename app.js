@@ -89,6 +89,7 @@ function seedFromCoordinates(coordinates) {
 const classicHighway = { steps: 11_000, turns: defaultTurns };
 const sixAntStart = { turns: defaultTurns, addedAnts: [[0, 0], [1, 1], [-1, 1], [1, 1], [1, -1]] };
 const shallowLadderStart = { turns: defaultTurns, addedAnts: [[-3, -3], [-3, 2]] };
+const twoFollowerLadderStart = { turns: defaultTurns, addedAnts: [[0, 0], [-1, -1], [3, -3]] };
 const fiveColourLadder = { turns: [-1, -1, 2, 2, 1] };
 const presets = {
   blank: {},
@@ -120,16 +121,18 @@ const presets = {
   'six-ant-start': sixAntStart,
   'six-ant-shared-ladder': { ...sixAntStart, stepsAfterPlacement: 2_600 },
   'three-ant-shallow-ladder': { ...shallowLadderStart, stepsAfterPlacement: 3_200 },
-  'four-ant-ladder-followers': { turns: defaultTurns, addedAnts: [[0, 0], [-1, -1], [3, -3]], stepsAfterPlacement: 10_000 },
-  'six-ant-horizontal-ladder': { turns: defaultTurns, addedAnts: [[0, 4], [3, -2], [-2, -1], [2, 0], [2, 3]], stepsAfterPlacement: 10_000 },
-  '66-ant-ladder': {
-    ...shallowLadderStart,
-    stepsAfterPlacement: 152_800,
-    laterPlacement: {
-      step: 150_000,
-      ants: Array.from({ length: 63 }, (_, i) => [2253 + 80 * i, 1349 + 48 * i]),
-    },
+  'four-ant-ladder-followers': { ...twoFollowerLadderStart, stepsAfterPlacement: 10_000 },
+  'five-ant-ladder': {
+    turns: defaultTurns,
+    addedAnts: [...twoFollowerLadderStart.addedAnts, [-18, -11]],
+    stepsAfterPlacement: 11_600,
   },
+  'five-ant-shallow-ladder': {
+    turns: defaultTurns,
+    addedAnts: [...shallowLadderStart.addedAnts, [166, 78], [197, 95]],
+    stepsAfterPlacement: 7_600,
+  },
+  'six-ant-horizontal-ladder': { turns: defaultTurns, addedAnts: [[0, 4], [3, -2], [-2, -1], [2, 0], [2, 3]], stepsAfterPlacement: 10_000 },
   '14-degree-ladder-start': fiveColourLadder,
   '14-degree-ladder': { ...fiveColourLadder, steps: 12_000 },
   'ladder-starter': {
@@ -720,7 +723,7 @@ function refreshPresetControls() {
 function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   setRunning(false);
   const {
-    steps: startingStep = 0, stepsAfterPlacement = 0, turns: presetTurns, seed, addedAnts = [], laterPlacement,
+    steps: startingStep = 0, stepsAfterPlacement = 0, turns: presetTurns, seed, addedAnts = [],
   } = presets[name];
   if (usePresetTurns && (seed || addedAnts.length)) {
     setEditMode(null);
@@ -734,11 +737,7 @@ function loadPreset(name, { usePresetTurns = false, announce = true } = {}) {
   }
   for (let i = 0; i < startingStep; i++) simulation.step(presetTurns);
   for (const [x, y] of addedAnts) simulation.addAnt(x, y);
-  if (laterPlacement) {
-    while (simulation.steps < laterPlacement.step) simulation.step(presetTurns);
-    for (const [x, y] of laterPlacement.ants) simulation.addAnt(x, y);
-  }
-  while (simulation.steps < startingStep + stepsAfterPlacement) simulation.step(presetTurns);
+  for (let i = 0; i < stepsAfterPlacement; i++) simulation.step(presetTurns);
   inspectedCell = null;
   editCursor = { ...simulation.ants[0] };
   view.following = true;
