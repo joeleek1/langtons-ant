@@ -66,6 +66,8 @@ Open the [shared ladder at step 2,600](https://joeleek1.github.io/langtons-ant/?
 
 Explore a [shallower three-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=three-ant-shallow-ladder), a [ladder with two followers](https://joeleek1.github.io/langtons-ant/?preset=four-ant-ladder-followers), or a [pair that carries a 16-square pattern horizontally](https://joeleek1.github.io/langtons-ant/?preset=six-ant-horizontal-ladder).
 
+See [66 ants adding to one ladder](https://joeleek1.github.io/langtons-ant/?preset=66-ant-ladder), or compare trails from horizontal to vertical in the [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html).
+
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 
 Open the [**Ladder reversal** preset](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. Both ants start in position at step 11,000. The [experiment write-up](docs/highway-reversal.md) explains the chase and gives checkpoints for the reversal.
