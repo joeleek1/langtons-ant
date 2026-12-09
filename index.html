@@ -60,7 +60,7 @@
             <button class="button board-action" id="paint" type="button" aria-label="Paint cells" aria-pressed="false" title="Paint cells on the grid">
               <svg class="icon" aria-hidden="true"><use href="#icon-paint"/></svg><span>Paint cells</span>
             </button>
-            <button class="button board-action" id="add-ants" type="button" aria-label="Add ants" aria-pressed="false" title="Place more ants on the grid">
+            <button class="button board-action" id="add-ants" type="button" aria-label="Add ants" aria-pressed="false" title="Turn on to add ants. Turn off and click an ant to remove it.">
               <svg class="ant-icon" aria-hidden="true"><use href="#icon-ant"/></svg><span>Add ants</span>
             </button>
             <button class="button board-action" id="save-pattern" type="button" aria-label="Save pattern as PNG" title="Save the full pattern as a PNG image">
@@ -82,10 +82,10 @@
           </div>
           <span>Click or drag on the grid.</span>
         </div>
-        <p class="edit-tools placement-tools" id="ant-tools" hidden>Click or tap a square to add an ant. Select <strong>Add ants</strong> again when you’re done.</p>
+        <p class="edit-tools placement-tools" id="ant-tools" hidden>Click or tap a square to add an ant. Turn off <strong>Add ants</strong> and click or tap an ant to remove it.</p>
         <p class="board-notice" id="board-notice" role="status" hidden></p>
         <div class="grid-frame">
-          <canvas id="board" role="img" aria-label="Simulation grid showing the ants and their trails" title="Drag to pan the grid">Your browser needs canvas support to show the simulation.</canvas>
+          <canvas id="board" role="img" aria-label="Simulation grid showing the ants and their trails" title="Click an ant to remove it. Drag to pan the grid.">Your browser needs canvas support to show the simulation.</canvas>
           <div class="square-highlight" id="square-highlight" aria-hidden="true" hidden></div>
           <div class="square-inspector" id="square-inspector" hidden>
             <strong id="square-count"></strong>
@@ -269,6 +269,7 @@
     <p>Choose <strong>Triangles</strong> under <strong>Starting pattern</strong> to try a grid with three neighbours per tile. The ant can turn 60° left or right, or reverse. Switch between shapes to resume either run.</p>
     <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run. <strong>Recent visits</strong> fades older visits as the ants move. Hover or tap a square for its exact count and coordinates. To inspect with a keyboard, tab to the grid and use the arrow keys. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
+    <p>Turn on <strong>Add ants</strong> to place ants. With <strong>Add ants</strong> and <strong>Paint cells</strong> off, click or tap an ant to remove it. Its paint stays on the grid.</p>
     <p>Enter a step number under <strong>Jump to step</strong> and select <strong>Jump</strong>. The simulation pauses at that step. Use <strong>Cancel</strong> to stop a jump in progress.</p>
     <p>Use <strong>−</strong> to zoom out and see more of the grid. Drag the grid to move the view while the ants keep running. The view stays where you leave it. Use <strong>Centre on the ants</strong> to jump back and resume following them.</p>
     <p><strong>Six-ant start</strong> places six ants on an empty grid so a highway cycle begins at step 68. <strong>Ladder starter</strong> seeds 11 squares so a single ant begins a highway from its first move. <strong>Ladder reversal</strong> lets you watch a second ant catch the builder.</p>

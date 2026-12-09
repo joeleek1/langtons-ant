@@ -91,8 +91,16 @@ class LangtonsAnt {
   addAnt(x, y) {
     const heading = this.#directions === triangleDirections && !trianglePointsUp(x, y) ? 3 : 0;
     const start = { x, y, heading };
-    this.#editFrame().ants.push(start);
+    this.#editFrame().ants.push({ index: this.ants.length, ant: start, added: true });
     this.ants.push({ ...start });
+  }
+
+  removeAnt(ant) {
+    const index = this.ants.indexOf(ant);
+    if (index === -1) return false;
+    this.#editFrame().ants.push({ index, ant: { ...ant }, added: false });
+    this.ants.splice(index, 1);
+    return true;
   }
 
   paint(x, y, colour) {
@@ -111,10 +119,10 @@ class LangtonsAnt {
     const edits = this.#edits.get(this.steps);
     if (!edits) return;
     for (const [key, change] of edits.cells) this.#setColour(key, change[side]);
-    if (side === 'after') {
-      for (const ant of edits.ants) this.ants.push({ ...ant });
-    } else {
-      this.ants.length -= edits.ants.length;
+    const forward = side === 'after';
+    for (const { index, ant, added } of forward ? edits.ants : edits.ants.slice().reverse()) {
+      if (added === forward) this.ants.splice(index, 0, { ...ant });
+      else this.ants.splice(index, 1);
     }
   }
 
@@ -202,5 +210,6 @@ function boundsOf(points) {
     minY = Math.min(minY, y);
     maxY = Math.max(maxY, y);
   }
+  if (minX === Infinity) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
   return { minX, maxX, minY, maxY };
 }

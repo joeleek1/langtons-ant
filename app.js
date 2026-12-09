@@ -248,14 +248,18 @@ function drawAnt(context, x, y, cell, angle) {
   context.restore();
 }
 
-function drawAnts(context, { cell, triangular, pitchX, pitchY, originX, originY, width, height }, minimumSize = 1) {
+function antCentre(ant, { cell, triangular, pitchX, pitchY, originX, originY }) {
+  const yOffset = triangular ? (trianglePointsUp(ant.x, ant.y) ? 2 / 3 : 1 / 3) : 0.5;
+  return { x: originX + ant.x * pitchX + cell / 2, y: originY + (ant.y + yOffset) * pitchY };
+}
+
+function drawAnts(context, grid, minimumSize = 1) {
+  const { cell, triangular, pitchY, width, height } = grid;
   const markerSize = triangular ? cell * 0.63 : cell;
   const headingAngle = Math.PI / (triangular ? 3 : 2);
   const occupied = new Map();
   for (const ant of simulation.ants) {
-    const yOffset = triangular ? (trianglePointsUp(ant.x, ant.y) ? 2 / 3 : 1 / 3) : 0.5;
-    const x = originX + ant.x * pitchX + cell / 2;
-    const y = originY + (ant.y + yOffset) * pitchY;
+    const { x, y } = antCentre(ant, grid);
     if (x + cell / 2 <= 0 || x - cell / 2 >= width || y + pitchY <= 0 || y - pitchY >= height) continue;
 
     const key = `${ant.x},${ant.y}`;
@@ -523,7 +527,7 @@ function updateCounts() {
 
 function announcePosition() {
   const headings = shape === 'triangle' ? ['north', 'northeast', 'southeast', 'south', 'southwest', 'northwest'] : ['north', 'east', 'south', 'west'];
-  const heading = headings[simulation.ants[0].heading];
+  const heading = headings[simulation.ants[0]?.heading];
   const antStatus = simulation.ants.length === 1 ? `The ant faces ${heading}.` : `${antCount.textContent} ants.`;
   const peak = simulation.peakVisits;
   const heatStatus = usingRecentVisits() ? `Showing up to ${formatNumber(recentLimit)} recent visits.`
@@ -568,7 +572,8 @@ function keepInView(point) {
 }
 
 function followAnt() {
-  if (view.following && gesture?.type !== 'pan') keepInView(simulation.ants[0]);
+  const ant = simulation.ants[0];
+  if (ant && view.following && gesture?.type !== 'pan') keepInView(ant);
 }
 
 function updatePlayback() {
@@ -645,7 +650,7 @@ function jumpToStep(event) {
   const input = jumpInput.value.trim();
   const target = Number(input.replaceAll(',', ''));
   // Limit new history for a single jump. Previously recorded steps can be replayed freely.
-  const maxTarget = Math.min(0xffffffff, simulation.recordedSteps + Math.floor(maxJumpMoves / simulation.ants.length));
+  const maxTarget = Math.min(0xffffffff, simulation.recordedSteps + Math.floor(maxJumpMoves / Math.max(1, simulation.ants.length)));
   if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(input) || !Number.isSafeInteger(target)) {
     jumpInput.setCustomValidity('Enter a whole step number of 0 or more.');
   } else if (target > maxTarget) {
@@ -890,7 +895,7 @@ function updateBoardLabel() {
     const heatLabel = usingRecentVisits() ? 'Fading heatmap of recent ant visits' : 'Heatmap of ant visits';
     const tiles = shape === 'triangle' ? 'triangles' : 'squares';
     board.setAttribute('aria-label', showHeatmap ? `${heatLabel}. Use arrow keys to inspect ${tiles}.` : `Grid of ${tiles} showing the ants and their trails`);
-    board.title = showHeatmap ? '' : 'Drag to pan the grid';
+    board.title = showHeatmap ? '' : 'Click an ant to remove it. Drag to pan the grid.';
   }
 }
 
@@ -955,6 +960,24 @@ function cellAt(event) {
   return { x: column - x >= leftEdge ? x : x - 1, y };
 }
 
+function antAt(event) {
+  const grid = geometry();
+  const rect = board.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  let closest;
+  let distance = Math.max(grid.cell / 2, event.pointerType === 'touch' ? 10 : 4);
+  for (const ant of simulation.ants) {
+    const centre = antCentre(ant, grid);
+    if (centre.x < 0 || centre.x > grid.width || centre.y < 0 || centre.y > grid.height) continue;
+    const gap = Math.hypot(centre.x - x, centre.y - y);
+    if (gap >= distance) continue;
+    closest = ant;
+    distance = gap;
+  }
+  return closest;
+}
+
 function brushColour(x, y) {
   return paintColour.value === 'cycle' ? (simulation.colourAt(x, y) + 1) % turns.length : Number(paintColour.value);
 }
@@ -1002,7 +1025,7 @@ board.addEventListener('pointerdown', (event) => {
     drawBoard();
     updateCounts();
   } else {
-    gesture = { pointer: event.pointerId, type: 'pan', startX: event.clientX, startY: event.clientY, x: view.x, y: view.y, moved: false };
+    gesture = { pointer: event.pointerId, type: 'pan', startX: event.clientX, startY: event.clientY, x: view.x, y: view.y, moved: false, ant: antAt(event) };
   }
 });
 
@@ -1046,14 +1069,23 @@ document.addEventListener('pointermove', (event) => {
 
 function finishGesture(event) {
   if (gesture?.pointer !== event.pointerId) return;
-  if (showHeatmap && gesture.type === 'pan' && !gesture.moved && event.type === 'pointerup' && event.pointerType !== 'mouse') {
+  const { type, moved, ant, startX, startY } = gesture;
+  gesture = null;
+  board.classList.remove('is-panning');
+  if (type !== 'pan' || moved || event.type !== 'pointerup' || Math.hypot(event.clientX - startX, event.clientY - startY) >= 4) return;
+
+  if (!editMode && ant && simulation.removeAnt(ant)) {
+    finishJump();
+    presetBounds = null;
+    drawBoard();
+    updateCounts();
+    announcement.textContent = `Ant removed. ${antCount.textContent} ${antLabel.textContent} on the grid.`;
+  } else if (showHeatmap && event.pointerType !== 'mouse') {
     hoveredPointer = null;
     inspectedCell = cellAt(event);
     updateSquareInspector();
     announcement.textContent = `${squareCoordinate.textContent}. ${squareCount.textContent}.`;
   }
-  gesture = null;
-  board.classList.remove('is-panning');
 }
 
 document.addEventListener('pointerup', finishGesture);
@@ -1177,9 +1209,10 @@ zoomIn.addEventListener('click', () => changeZoom(1));
 byId('centre').addEventListener('click', () => {
   presetBounds = null;
   view.following = true;
-  fitGrid(boundsOf(simulation.ants), view.zoom);
+  const hasAnts = simulation.ants.length > 0;
+  fitGrid(hasAnts ? boundsOf(simulation.ants) : simulation.bounds(), view.zoom);
   drawBoard();
-  announcement.textContent = 'Centred on the ants. Following their movement.';
+  announcement.textContent = hasAnts ? 'Centred on the ants. Following their movement.' : 'Centred on the grid.';
 });
 
 byId('show-help').addEventListener('click', () => {
