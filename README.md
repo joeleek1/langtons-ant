@@ -54,6 +54,10 @@ Two ants can follow the same drawn route in opposite directions. Try the [four-s
 
 Try the [12-step three-ant loop](https://joeleek1.github.io/langtons-ant/?preset=three-ant-loop) or the [391,624-step pair](https://joeleek1.github.io/langtons-ant/?preset=66-left-33-up). The [experiment write-up](docs/three-ant-and-long-loops.md) gives their starting positions and explains which conditions guarantee a repeat.
 
+### Four interacting ants
+
+Every pair of ants interacts through shared paint during both the [28-step loop](https://joeleek1.github.io/langtons-ant/?preset=four-ant-28-step-loop) and the [606,068-step loop](https://joeleek1.github.io/langtons-ant/?preset=four-ant-long-loop). The [four-ant write-up](docs/four-ant-loops.md) includes starting positions, screenshots, checkpoints and a breakdown of the interactions.
+
 ### Highways
 
 Open [**Six-ant start**](https://joeleek1.github.io/langtons-ant/?preset=six-ant-start) and press **Play**. The preset starts on a blank grid with six ants already placed. The first ladder cycle begins at step 68.
