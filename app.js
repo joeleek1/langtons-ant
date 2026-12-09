@@ -121,6 +121,7 @@ const presets = {
   'six-ant-start': sixAntStart,
   'six-ant-shared-ladder': { ...sixAntStart, stepsAfterPlacement: 2_600 },
   'three-ant-shallow-ladder': { ...shallowLadderStart, stepsAfterPlacement: 3_200 },
+  'stacked-ladder': { turns: defaultTurns, addedAnts: [[-3, -3], [3, -3], [-6, 51]], stepsAfterPlacement: 36_000 },
   'four-ant-ladder-followers': { ...twoFollowerLadderStart, stepsAfterPlacement: 10_000 },
   'five-ant-ladder': {
     turns: defaultTurns,

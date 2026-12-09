@@ -66,6 +66,8 @@ Open the [shared ladder at step 2,600](https://joeleek1.github.io/langtons-ant/?
 
 Explore a [shallower three-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=three-ant-shallow-ladder), a [ladder with two followers](https://joeleek1.github.io/langtons-ant/?preset=four-ant-ladder-followers), or a [pair that carries a 16-square pattern horizontally](https://joeleek1.github.io/langtons-ant/?preset=six-ant-horizontal-ladder).
 
+The four-ant stacked ladder starts on a blank grid. Two ants extend the tip and two slower followers build successive layers. Each finished 20-row repeat grows from 96 to 168 to 268 blue squares. [Play the stacked ladder](https://joeleek1.github.io/langtons-ant/?preset=stacked-ladder) · [See the layers and why they keep their spacing](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html#stacked-ladder).
+
 The five-colour ladder builds a band of repeating motifs at 14° from horizontal. [Start on a blank grid](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder-start), [open the ladder at step 12,000](https://joeleek1.github.io/langtons-ant/?preset=14-degree-ladder), or [read the five-colour experiment](docs/14-degree-ladder.md).
 
 The [steep five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-ladder) and the [shallow five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-shallow-ladder) both have two ants extending the tip and three adding paint behind them. All five start on a blank grid and use the classic white-left and blue-right rules. The [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html) compares the directions.

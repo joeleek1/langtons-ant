@@ -71,6 +71,33 @@
         <figcaption>The two ants at the tip and the slower follower build along the same slope.</figcaption>
       </figure>
 
+      <h3 id="stacked-ladder">A stacked ladder that keeps its spacing</h3>
+      <p>Start at (0, 0), (−3, −3), (3, −3) and (−6, 51), in that order. All four ants face up on the blank square grid and use white-left, blue-right. Ants 1 and 3 build the tip. Ant 2 adds a layer, and ant 4 makes the trail denser again farther back. Jump to step 0 to see the original positions. <a href="../index.html?preset=stacked-ladder">Open the stacked ladder at step 36,000</a>.</p>
+      <figure class="card">
+        <img src="images/stacked-ladder.png" alt="The steep blue ladder at step 36,000, with the leading pair at the bottom and the two followers spaced out above them." loading="lazy">
+        <figcaption>From the tip toward the start, each follower leaves a wider, denser pattern along the same line.</figcaption>
+      </figure>
+      <figure class="card">
+        <img src="images/stacked-ladder-layers.png" alt="Equal-sized samples of the ladder show 96 blue squares after the tip builders, 168 after ant 2 and 268 after ant 4 in each 20-row repeat." loading="lazy">
+        <figcaption>The three finished patterns at the same scale. Each panel shows two 20-row repeats from step 36,000.</figcaption>
+      </figure>
+      <p>Each stage has a different pace. In one 2,620-step cycle, ant 4 turns on 151 blue squares last painted by ant 2. Over that cycle, ant 4 adds 100 blue squares net.</p>
+      <div class="table-wrap card">
+        <table aria-label="Stacked ladder layer speeds and paint counts">
+          <thead><tr><th scope="col">Builders</th><th scope="col">Steps to move 12 left and 20 down</th><th scope="col">Blue squares per finished 20-row repeat</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ants 1 and 3</th><td>408</td><td>96</td></tr>
+            <tr><th scope="row">Ant 2</th><td>776</td><td>168</td></tr>
+            <tr><th scope="row">Ant 4</th><td>2,620</td><td>268</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Why the layers keep growing without a catch-up</summary>
+        <p>At step 36,000 we checked each group against the colours ahead of it. For a follower, we used the actual grid up to the preceding group's working area and extended that group's finished pattern beyond it. After one period, the ant positions, headings and the forward strip of the board matched their earlier state shifted by the cycle displacement. The strip left behind in that period supplies the repeating input for the next follower. The same check then applies to every translated copy.</p>
+        <p>During the first period at this checkpoint, the leading pair visits rows 1,762–1,771, ant 2 visits rows 833–852, and ant 4 visits rows 194–243. Each period shifts these ranges down by 5, 10 and 20 rows respectively. Even allowing for a full period of motion within each range, the initial lower bounds on the gaps are 905 and 580 rows. The bounds grow because each range ahead advances faster, so the groups work on settled paint.</p>
+      </details>
+
       <h3 id="two-followers">Two builders and two followers</h3>
       <p>Add ants at (0, 0), (−1, −1) and (3, −3). Ants 1 and 3 extend a ladder three left and five down every 102 steps. Behind them, ant 2 covers six left and ten down in 388 steps and adds a net 36 blue squares in the cycle ending at step 10,000. Ant 4 covers that distance in 232 steps, turns on paint left by ant 2 twelve times, and adds a net 28 blue squares in its cycle ending at the same step. <a href="../index.html?preset=four-ant-ladder-followers">Open the two followers at step 10,000</a>.</p>
       <p>The followers leave their original translating cycles around step 14,450. The two ants at the tip keep their 102-step cycle through step 40,000.</p>
