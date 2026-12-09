@@ -39,6 +39,8 @@ Start with two upward-facing ants on a blank square grid. Use the classic rules 
 
 At the halfway point of each loop, the board is white and both ants face down. At the end, the board, positions and headings match the start exactly, so the same moves repeat. The step and heatmap counters keep counting. The 28-step run was the shortest exact return in a sweep of 625 placements from −12 to 12 on both axes, checked up to 30,000 steps each.
 
+Start the second ant one square farther right than it is up. The first 18 placements along that line loop, as does the 20th. The 19th sends the ants off in opposite directions on separate highways. [See all 20 starting positions and their results](docs/two-ant-diagonal-offsets.md).
+
 ### Featured experiment · Three across, two up
 
 Place the second ant three squares right and two up. The grid returns to white halfway through and the whole state repeats after **4,724 steps**. [Play the preset](https://joeleek1.github.io/langtons-ant/?preset=three-right-two-up) or [see the feature with screenshots and checkpoints](docs/three-across-two-up.md).
