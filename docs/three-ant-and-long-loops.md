@@ -21,7 +21,7 @@ Both use white → left and blue → right. At the first return to white, both a
 | [66 left, 33 up](https://joeleek1.github.io/langtons-ant/?preset=66-left-33-up) | 195,812 | **391,624** |
 | [34 left, 41 up](https://joeleek1.github.io/langtons-ant/?preset=34-left-41-up) | 181,440 | **362,880** |
 
-For **66 left, 33 up**, the ants visit 15,322 distinct squares. The board first reaches its peak of 4,684 blue squares at step 97,903. A full cycle takes about 54 minutes at the simulator's top speed of 120 steps per second. This was the longest period measured in the sweep, tied by the offset 72 left and 31 up.
+For **66 left, 33 up**, the ants visit 15,322 distinct squares. The board first reaches its peak of 4,684 blue squares at step 97,903. Enter `195,812` or `391,624` in **Jump to step** and select **Jump** to see the halfway point or the exact reset. This was the longest period measured in the sweep, tied by the offset 72 left and 31 up.
 
 ![The 66-left, 33-up loop at step 97,903, with 4,684 blue squares](images/long-ant-loop-97903.png)
 

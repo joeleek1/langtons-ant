@@ -32,6 +32,10 @@ class LangtonsAnt {
     return this.#peakVisits;
   }
 
+  get recordedSteps() {
+    return this.#history.length;
+  }
+
   colourAt(x, y) {
     return this.#cells.get(`${x},${y}`) ?? 0;
   }

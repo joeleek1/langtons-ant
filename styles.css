@@ -296,7 +296,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
 .speed-label output { color: var(--blue-dark); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 #speed {
-  --filled: 19.33%;
+  --filled: 2.3%;
   display: block;
   appearance: none;
   width: 100%;
@@ -329,6 +329,25 @@ h2 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -.023em; }
 #speed::-moz-range-progress { height: 5px; border-radius: 10px; background: var(--blue); }
 #speed::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid white; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
 .range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+
+.jump-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 6px;
+  margin-top: 13px;
+}
+
+.jump-control label { grid-column: 1 / -1; font-size: 13px; font-weight: 700; }
+
+.jump-control input {
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 
 .text-button {
   padding: 2px 0 2px 5px;

@@ -8,6 +8,9 @@ const playIcon = byId('play-icon');
 const playStatus = byId('play-status');
 const speedControl = byId('speed');
 const speedLabel = byId('speed-label');
+const jumpForm = byId('jump-form');
+const jumpInput = byId('jump-step');
+const jumpButton = byId('jump-button');
 const ruleList = byId('rule-list');
 const ruleTemplate = byId('rule-template');
 const addColour = byId('add-colour');
@@ -132,6 +135,7 @@ const presets = {
 const zoomLevels = [0.0625, 0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
 const defaultZoom = zoomLevels.indexOf(23);
 const formatNumber = new Intl.NumberFormat('en-GB').format;
+const maxJumpMoves = 2_000_000;
 const view = { x: 0, y: 0, zoom: defaultZoom, following: true };
 const gridRuns = new Map();
 
@@ -152,6 +156,7 @@ let editMode = null;
 let editCursor = { x: 0, y: 0 };
 let gesture;
 let frameId;
+let jumpFrame;
 let previousFrame;
 let stepCredit = 0;
 
@@ -540,11 +545,12 @@ function followAnt() {
 function updatePlayback() {
   playLabel.textContent = running ? 'Pause' : 'Play';
   playIcon.setAttribute('href', running ? '#icon-pause' : '#icon-play');
-  playStatus.textContent = running ? 'Running' : 'Paused';
+  playStatus.textContent = jumpFrame !== undefined ? 'Jumping…' : running ? 'Running' : 'Paused';
   playStatus.classList.toggle('running', running);
 }
 
 function setRunning(next) {
+  finishJump();
   if (running === next) return;
   running = next;
   updatePlayback();
@@ -576,11 +582,78 @@ function advance(count) {
   refreshPosition();
 }
 
-function refreshPosition() {
+function refreshPosition({ fit = false } = {}) {
   presetBounds = null;
-  followAnt();
+  if (fit && view.following && gesture?.type !== 'pan') {
+    const recent = usingRecentVisits() ? simulation.recentVisits(recentLimit) : null;
+    presetBounds = simulation.bounds(viewEntries(recent));
+    fitGrid(presetBounds);
+  } else {
+    followAnt();
+  }
   drawBoard();
   updateCounts();
+}
+
+function finishJump({ fit = false } = {}) {
+  if (jumpFrame === undefined) return;
+  cancelAnimationFrame(jumpFrame);
+  jumpFrame = undefined;
+  jumpInput.readOnly = false;
+  jumpButton.textContent = 'Jump';
+  updatePlayback();
+  refreshPosition({ fit });
+}
+
+function jumpToStep(event) {
+  event.preventDefault();
+  if (jumpFrame !== undefined) {
+    finishJump();
+    announcePosition();
+    return;
+  }
+
+  const input = jumpInput.value.trim();
+  const target = Number(input.replaceAll(',', ''));
+  // Limit new history for a single jump. Previously recorded steps can be replayed freely.
+  const maxTarget = Math.min(0xffffffff, simulation.recordedSteps + Math.floor(maxJumpMoves / simulation.ants.length));
+  if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(input) || !Number.isSafeInteger(target)) {
+    jumpInput.setCustomValidity('Enter a whole step number of 0 or more.');
+  } else if (target > maxTarget) {
+    jumpInput.setCustomValidity(`Enter ${formatNumber(maxTarget)} or less for this jump.`);
+  }
+  if (!jumpInput.reportValidity()) return;
+
+  setRunning(false);
+  setEditMode(null);
+  if (gesture?.type === 'paint') finishGesture({ pointerId: gesture.pointer });
+  jumpInput.value = formatNumber(target);
+  if (target === simulation.steps) {
+    refreshPosition({ fit: true });
+    announcePosition();
+    return;
+  }
+
+  const move = target > simulation.steps ? () => simulation.step(turns) : () => simulation.back();
+  function jumpBatch() {
+    const deadline = performance.now() + 10;
+    do {
+      const batch = Math.min(256, Math.abs(target - simulation.steps));
+      for (let i = 0; i < batch; i++) move();
+    } while (simulation.steps !== target && performance.now() < deadline);
+
+    if (simulation.steps !== target) {
+      jumpFrame = requestAnimationFrame(jumpBatch);
+      return;
+    }
+    finishJump({ fit: true });
+    announcePosition();
+  }
+
+  jumpInput.readOnly = true;
+  jumpButton.textContent = 'Cancel';
+  jumpFrame = requestAnimationFrame(jumpBatch);
+  updatePlayback();
 }
 
 function takeStep() {
@@ -691,10 +764,11 @@ function switchGrid(next) {
 
 function updateSpeed() {
   const speed = Number(speedControl.value);
+  const formatted = formatNumber(speed);
   const proportion = (speed - Number(speedControl.min)) / (Number(speedControl.max) - Number(speedControl.min));
   speedControl.style.setProperty('--filled', `${proportion * 100}%`);
-  speedControl.setAttribute('aria-valuetext', `${speed} ${speed === 1 ? 'step' : 'steps'} per second`);
-  speedLabel.value = `${speed} ${speed === 1 ? 'step' : 'steps'}/s`;
+  speedControl.setAttribute('aria-valuetext', `${formatted} ${speed === 1 ? 'step' : 'steps'} per second`);
+  speedLabel.value = `${formatted} ${speed === 1 ? 'step' : 'steps'}/s`;
 }
 
 function renderPalette() {
@@ -720,6 +794,7 @@ function renderPalette() {
     select.addEventListener('change', () => {
       const next = Number(select.value);
       if (next === turns[index]) return;
+      finishJump();
       turns[index] = next;
       simulation.discardFuture();
     });
@@ -1015,6 +1090,8 @@ backButton.addEventListener('click', rewindStep);
 byId('step').addEventListener('click', takeStep);
 byId('reset').addEventListener('click', () => loadPreset(preset));
 speedControl.addEventListener('input', updateSpeed);
+jumpForm.addEventListener('submit', jumpToStep);
+jumpInput.addEventListener('input', () => jumpInput.setCustomValidity(''));
 gridShape.addEventListener('change', () => switchGrid(gridShape.value));
 
 function defaultTurn(index) {
@@ -1023,6 +1100,7 @@ function defaultTurn(index) {
 }
 
 byId('restore-rules').addEventListener('click', () => {
+  finishJump();
   const defaults = turns.map((_, index) => defaultTurn(index));
   if (turns.some((turn, index) => turn !== defaults[index])) simulation.discardFuture();
   turns = defaults;
@@ -1030,6 +1108,7 @@ byId('restore-rules').addEventListener('click', () => {
   announcement.textContent = 'Default movement rules restored.';
 });
 addColour.addEventListener('click', () => {
+  finishJump();
   const index = turns.length;
   turns.push(defaultTurn(index));
   simulation.discardFuture();

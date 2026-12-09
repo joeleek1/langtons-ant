@@ -16,7 +16,8 @@ An ant reads the colour of its square and follows that colour’s movement rule.
 
 ## Controls
 
-- **Playback** lets you adjust the speed or use **Back** and **Forward** to step through the simulation. The left and right arrow keys also work.
+- **Playback** runs at up to 1,000 steps per second. Use **Back** and **Forward** to step through the simulation. The left and right arrow keys also work.
+- **Jump to step** moves directly to a numbered step and pauses there. Enter a number such as `195,812` and select **Jump**. Forward jumps record visits and stay rewindable. For very large targets, split the jump into smaller ranges to limit new history per jump.
 - **Zoom out** shows more of the grid. Drag the grid to move the view while playback continues. The view stays where you leave it. **Centre on the ants** brings them back into view and resumes following.
 - Under **Colour rules**, add up to six colours and choose a movement for each one. Try turning left, turning right, going straight or turning around.
 - **Paint cells** lets you choose a colour and draw on the grid. **Add ants** lets you place more ants. They move in the order you add them and share the same grid.

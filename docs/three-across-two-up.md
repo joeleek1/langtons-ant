@@ -2,7 +2,7 @@
 
 Place a second ant three squares right and two up on a blank square grid. Both ants start facing up and follow the classic rules of left on white and right on blue. The original ant at `(0, 0)` moves first each step. The added ant starts at `(3, -2)`.
 
-[**Play 3 right, 2 up**](https://joeleek1.github.io/langtons-ant/?preset=three-right-two-up). Press **Play** to run it. A 4,724-step loop takes about 40 seconds at the fastest speed of 120 steps per second.
+[**Play 3 right, 2 up**](https://joeleek1.github.io/langtons-ant/?preset=three-right-two-up). Press **Play** to run it or use **Jump to step** to reach one of the checkpoints below. A full loop takes about five seconds at 1,000 steps per second.
 
 ## The two halves of the loop
 

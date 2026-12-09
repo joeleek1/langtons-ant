@@ -139,9 +139,14 @@
               <label for="speed">Speed</label>
               <output id="speed-label" for="speed" aria-live="off">24 steps/s</output>
             </div>
-            <input id="speed" type="range" min="1" max="120" value="24" aria-valuetext="24 steps per second">
+            <input id="speed" type="range" min="1" max="1000" value="24" aria-valuetext="24 steps per second">
             <div class="range-labels" aria-hidden="true"><span>Slow</span><span>Fast</span></div>
           </div>
+          <form class="jump-control" id="jump-form">
+            <label for="jump-step">Jump to step</label>
+            <input id="jump-step" type="text" inputmode="numeric" autocomplete="off" required>
+            <button class="button" id="jump-button" type="submit">Jump</button>
+          </form>
         </section>
 
         <section class="card control-card presets-card" aria-labelledby="presets-title">
@@ -251,6 +256,7 @@
     <p>Choose <strong>Triangles</strong> under <strong>Starting pattern</strong> to try a grid with three neighbours per tile. The ant can turn 60° left or right, or reverse. Switch between shapes to resume either run.</p>
     <p>Toggle <strong>Heatmap</strong> to see where ants act most often. <strong>All visits</strong> includes the whole run. <strong>Recent visits</strong> fades older visits as the ants move. Hover or tap a square for its exact count and coordinates. To inspect with a keyboard, tab to the grid and use the arrow keys. <strong>Save PNG</strong> saves the current heatmap view.</p>
     <p><strong>Back</strong> restores the previous step. <strong>Forward</strong> replays it or takes a new step. Editing the grid or rules after going back starts a new path from that point.</p>
+    <p>Enter a step number under <strong>Jump to step</strong> and select <strong>Jump</strong>. The simulation pauses at that step. Use <strong>Cancel</strong> to stop a jump in progress.</p>
     <p>Use <strong>−</strong> to zoom out and see more of the grid. Drag the grid to move the view while the ants keep running. The view stays where you leave it. Use <strong>Centre on the ants</strong> to jump back and resume following them.</p>
     <p><strong>Six-ant start</strong> places six ants on an empty grid so a highway cycle begins at step 68. <strong>Ladder starter</strong> seeds 11 squares so a single ant begins a highway from its first move. <strong>Ladder reversal</strong> lets you watch a second ant catch the builder.</p>
     <p>The <strong>28-step loop</strong> starts two ants side by side. The <strong>40-step loop</strong> places the second ant one square up and two right. Each loop returns both ants and every tile to their starting state.</p>
