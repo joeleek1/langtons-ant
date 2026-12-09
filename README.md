@@ -52,7 +52,7 @@ Two ants can follow the same drawn route in opposite directions. Try the [four-s
 
 ### Three-ant loops and long resets
 
-Try the [12-step three-ant loop](https://joeleek1.github.io/langtons-ant/?preset=three-ant-loop), the [391,624-step pair](https://joeleek1.github.io/langtons-ant/?preset=66-left-33-up), or [two independent pairs](https://joeleek1.github.io/langtons-ant/?preset=four-ant-combined-loop) whose first joint reset takes 17,764,064,640 steps. The [experiment write-up](docs/three-ant-and-long-loops.md) gives each starting position and explains which conditions guarantee a repeat.
+Try the [12-step three-ant loop](https://joeleek1.github.io/langtons-ant/?preset=three-ant-loop) or the [391,624-step pair](https://joeleek1.github.io/langtons-ant/?preset=66-left-33-up). The [experiment write-up](docs/three-ant-and-long-loops.md) gives their starting positions and explains which conditions guarantee a repeat.
 
 ### Highways
 

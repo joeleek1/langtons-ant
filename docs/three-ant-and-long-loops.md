@@ -27,12 +27,6 @@ For **66 left, 33 up**, the ants visit 15,322 distinct squares. The board first 
 
 We swept 6,480 opposite-checkerboard offsets within 80 squares of A along each axis, using one of each pair of opposite offsets. Each run stopped at its first exact reset, the search boundary, or step 350,000. Six runs still in bounds at that cutoff were extended to search for resets through step 3,000,000.
 
-## Four ants in 17,764,064,640 steps
-
-Leave the first pair at `(0, 0)` and `(-66, -33)`. Translate the other pair 2,400 squares right, to `(2400, 0)` and `(2366, -41)`. Both pairs use the classic rules. [Play the combined start](https://joeleek1.github.io/langtons-ant/?preset=four-ant-combined-loop).
-
-The left pair stays between x = −521 and x = 455. The right pair stays between x = 1,211 and x = 3,555. Their trails are disjoint, so the overall board first resets when both pairs finish a cycle on the same step. The least common multiple of 391,624 and 362,880 is **17,764,064,640**.
-
 ## What tells us a start will repeat?
 
 **Checkerboard test.** Under the classic rules, every move changes both the square's checkerboard colour and the ant's heading axis, horizontal or vertical. If all the ants start facing up on the same checkerboard colour, then every visit to any given square arrives along the same axis. In a proposed loop, take the rightmost visited square in the topmost visited row. Its only neighbours in the loop can be south and west, so an ant must use both of those edges on each visit. Alternating the turn on that square requires the two opposite traversals of the corner, which arrive on different axes. This rules out an exact loop for same-colour starts. Starts that use both colours can loop or build highways. [A highway example](two-ant-diagonal-offsets.md#what-happens-at-19-right-and-18-up).
