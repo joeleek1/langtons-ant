@@ -132,6 +132,11 @@ const presets = {
     addedAnts: [...shallowLadderStart.addedAnts, [166, 78], [197, 95]],
     stepsAfterPlacement: 7_600,
   },
+  'top-left-ladder-followers': {
+    turns: defaultTurns,
+    addedAnts: [...shallowLadderStart.addedAnts, [-126, -173], [-36, -119]],
+    stepsAfterPlacement: 23_900,
+  },
   'six-ant-horizontal-ladder': { turns: defaultTurns, addedAnts: [[0, 4], [3, -2], [-2, -1], [2, 0], [2, 3]], stepsAfterPlacement: 10_000 },
   '14-degree-ladder-start': fiveColourLadder,
   '14-degree-ladder': { ...fiveColourLadder, steps: 12_000 },

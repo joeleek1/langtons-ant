@@ -70,6 +70,8 @@ The five-colour ladder builds a band of repeating motifs at 14° from horizontal
 
 The [steep five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-ladder) and the [shallow five-ant ladder](https://joeleek1.github.io/langtons-ant/?preset=five-ant-shallow-ladder) both have two ants extending the tip and three adding paint behind them. All five start on a blank grid and use the classic white-left and blue-right rules. The [ladder shapes and angles write-up](https://joeleek1.github.io/langtons-ant/docs/ladder-shapes.html) compares the directions.
 
+In the [top-left followers preset](https://joeleek1.github.io/langtons-ant/?preset=top-left-ladder-followers), two starters above and left of the original three reach paint left by ant 3. Each adds a net 20 blue squares to the same ladder every 172 steps. [See their starting positions and paint handoffs](https://joeleek1.github.io/langtons-ant/docs/six-ant-highways.html#top-left-followers).
+
 Open [**Ladder starter**](https://joeleek1.github.io/langtons-ant/?preset=ladder-starter) and press **Play** to grow a ladder from the first move. The [fastest highway experiment](docs/fastest-highway.md) shows the 11-square seed and how we checked that it repeats.
 
 Open the [**Ladder reversal** preset](https://joeleek1.github.io/langtons-ant/?preset=ladder-reversal) and press **Play**. Both ants start in position at step 11,000. The [experiment write-up](docs/highway-reversal.md) explains the chase and gives checkpoints for the reversal.
