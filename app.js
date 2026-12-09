@@ -94,6 +94,7 @@ const presets = {
   'two-ant-offset-loop': { turns: defaultTurns, addedAnts: [[2, -1]] },
   'three-right-two-up': { turns: defaultTurns, addedAnts: [[3, -2]] },
   'three-left-two-up': { turns: defaultTurns, addedAnts: [[-3, -2]] },
+  'four-right-three-up': { turns: defaultTurns, addedAnts: [[4, -3]] },
   'painted-square': {
     turns: defaultTurns,
     addedAnts: [[1, 0]],

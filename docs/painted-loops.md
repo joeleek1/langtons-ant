@@ -30,7 +30,11 @@ y −3    . . . + b . .
 
 Each ant crosses all 24 track squares once per lap. Turn on **All visits** in the heatmap at step 24 to see the whole track. Each track square has exactly two visits.
 
-## Why the track repeats
+## The same positions on a blank grid
+
+Start two upward-facing ants at `(0, 0)` and `(4, -3)` with every square white. The first exact return is at step **632**, after the ants visit 116 distinct squares. At step **316** the board is white again and the ants are at `(4, -2)` and `(0, 1)`, both facing down. The second half repeats the first half rotated by 180° around `(2, -1)`. [Play 4 right, 3 up](https://joeleek1.github.io/langtons-ant/?preset=four-right-three-up).
+
+## Why the painted tracks repeat
 
 Both routes turn 90° at every square. For each square, choose the starting colour for the turn needed by the ant that gets there first. It flips the colour on leaving. The other ant traverses the corner in reverse order, so it needs the opposite turn. The flipped colour gives it that turn. When both ants leave a square during the same step, the app updates `A` first.
 
