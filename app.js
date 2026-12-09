@@ -95,6 +95,10 @@ const presets = {
   'three-right-two-up': { turns: defaultTurns, addedAnts: [[3, -2]] },
   'three-left-two-up': { turns: defaultTurns, addedAnts: [[-3, -2]] },
   'four-right-three-up': { turns: defaultTurns, addedAnts: [[4, -3]] },
+  'three-ant-loop': { turns: [-1, 2, -1], addedAnts: [[0, -2], [-1, -1]] },
+  '66-left-33-up': { turns: defaultTurns, addedAnts: [[-66, -33]] },
+  '34-left-41-up': { turns: defaultTurns, addedAnts: [[-34, -41]] },
+  'four-ant-combined-loop': { turns: defaultTurns, addedAnts: [[-66, -33], [2400, 0], [2366, -41]] },
   'painted-square': {
     turns: defaultTurns,
     addedAnts: [[1, 0]],
@@ -125,7 +129,7 @@ const presets = {
   'triangle-demo': { shape: 'triangle', steps: 1_000, turns: defaultTurns },
   'triangle-blank': { shape: 'triangle' },
 };
-const zoomLevels = [0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
+const zoomLevels = [0.0625, 0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 13, 16, 19, 23, 28, 34, 42];
 const defaultZoom = zoomLevels.indexOf(23);
 const formatNumber = new Intl.NumberFormat('en-GB').format;
 const view = { x: 0, y: 0, zoom: defaultZoom, following: true };
